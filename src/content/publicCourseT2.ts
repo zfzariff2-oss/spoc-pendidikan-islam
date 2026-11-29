@@ -56,7 +56,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 1",
           "image": "images/courses/ketaatan-malaikat/m1-k1.webp",
-          "imageAlt": "Kad visual Modul 1: prisma kaca dan tanglung tembaga memancarkan corak bintang lapan penjuru. Malaikat diciptakan daripada cahaya dan sentiasa taat kepada Allah."
+          "imageAlt": "Kad visual Modul 1: prisma kaca dan tanglung tembaga memancarkan corak bintang lapan penjuru. Malaikat diciptakan daripada cahaya dan sentiasa taat kepada Allah.",
+          "narration": "Beriman kepada malaikat bermaksud yakin bahawa malaikat ialah makhluk Allah yang dijadikan daripada cahaya. Mereka sentiasa mentaati perintah Allah dan tidak pernah melanggar larangan-Nya. Keimanan kepada malaikat ialah salah satu daripada rukun iman."
         },
         {
           "id": "m1-k2",
@@ -68,7 +69,8 @@ const DATA = {
           "arabic": "لَّيْسَ ٱلْبِرَّ أَن تُوَلُّوا۟ وُجُوهَكُمْ قِبَلَ ٱلْمَشْرِقِ وَٱلْمَغْرِبِ وَلَٰكِنَّ ٱلْبِرَّ مَنْ ءَامَنَ بِٱللَّهِ وَٱلْيَوْمِ ٱلْءَاخِرِ وَٱلْمَلَٰٓئِكَةِ وَٱلْكِتَٰبِ",
           "sourcePage": "Surah Al-Baqarah 2:177",
           "image": "images/courses/ketaatan-malaikat/m1-k2.webp",
-          "imageAlt": "Kad visual Modul 1: manuskrip terbuka di atas rehal kayu, pena tembaga dan gerbang zamrud. Surah Al-Baqarah 2:177 menegaskan iman kepada malaikat."
+          "imageAlt": "Kad visual Modul 1: manuskrip terbuka di atas rehal kayu, pena tembaga dan gerbang zamrud. Surah Al-Baqarah 2:177 menegaskan iman kepada malaikat.",
+          "narration": "Firman Allah dalam Surah Al-Baqarah ayat 177 menegaskan bahawa kebajikan yang sebenar termasuk beriman kepada Allah, hari akhirat, malaikat dan kitab."
         },
         {
           "id": "m1-k3",
@@ -80,7 +82,8 @@ const DATA = {
           "arabic": "أَنْ تُؤْمِنَ بِاللَّهِ، وَمَلَائِكَتِهِ، وَكُتُبِهِ، وَرُسُلِهِ، وَالْيَوْمِ الْآخِرِ، وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ.",
           "sourcePage": "Sahih Muslim 8",
           "image": "images/courses/ketaatan-malaikat/m1-k3.webp",
-          "imageAlt": "Kad visual Modul 1: manuskrip hadis berkulit kulit dengan lampu minyak tembaga. Hadis riwayat Muslim menegaskan rukun iman kepada malaikat."
+          "imageAlt": "Kad visual Modul 1: manuskrip hadis berkulit kulit dengan lampu minyak tembaga. Hadis riwayat Muslim menegaskan rukun iman kepada malaikat.",
+          "narration": "Dalam hadis riwayat Muslim daripada Umar bin Al-Khattab RA, Rasulullah SAW menjelaskan bahawa iman ialah beriman kepada Allah, malaikat, kitab, para rasul, hari akhirat, serta ketentuan Allah yang baik dan buruk."
         },
         {
           "id": "m1-k4",
@@ -91,7 +94,8 @@ const DATA = {
           ],
           "sourcePage": "Muttafaqun 'Alaih",
           "image": "images/courses/ketaatan-malaikat/m1-k4.webp",
-          "imageAlt": "Kad visual Modul 1: langit malam dengan bintang terang dan ratusan jalur cahaya seperti sayap. Nabi SAW melihat Jibril AS dengan 600 sayap."
+          "imageAlt": "Kad visual Modul 1: langit malam dengan bintang terang dan ratusan jalur cahaya seperti sayap. Nabi SAW melihat Jibril AS dengan 600 sayap.",
+          "narration": "Ibnu Mas'ud RA meriwayatkan bahawa Nabi Muhammad SAW pernah melihat Malaikat Jibril AS dalam rupa bentuknya yang asal dengan 600 sayap."
         },
         {
           "id": "m1-k5",
@@ -102,7 +106,8 @@ const DATA = {
           ],
           "sourcePage": "Pengukuhan Modul 1",
           "image": "images/courses/ketaatan-malaikat/m1-k5.webp",
-          "imageAlt": "Kad visual Modul 1: laluan batu melalui taman Islam menuju gerbang bercahaya. Selesaikan pengukuhan Modul 1 sebelum meneruskan."
+          "imageAlt": "Kad visual Modul 1: laluan batu melalui taman Islam menuju gerbang bercahaya. Selesaikan pengukuhan Modul 1 sebelum meneruskan.",
+          "narration": "Anda telah mempelajari maksud beriman kepada malaikat serta dalil Al-Quran dan hadis. Selesaikan latihan pengukuhan Modul 1 sebelum meneruskan ke Modul 2."
         }
       ],
       "quiz": {
@@ -227,7 +232,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 2",
           "image": "images/courses/ketaatan-malaikat/m2-k1.webp",
-          "imageAlt": "Kad visual Modul 2: empat panel simbolik untuk Jibril, Mikail, Israfil dan Izrail."
+          "imageAlt": "Kad visual Modul 2: empat panel simbolik untuk Jibril, Mikail, Israfil dan Izrail.",
+          "narration": "Jibril menyampaikan wahyu kepada para rasul. Mikail mengurus rezeki, menurunkan hujan dan menumbuhkan tanaman. Israfil meniup sangkakala. Malakul Maut atau Izrail mencabut nyawa semua makhluk yang bernyawa."
         },
         {
           "id": "m2-k2",
@@ -238,7 +244,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 2",
           "image": "images/courses/ketaatan-malaikat/m2-k2.webp",
-          "imageAlt": "Kad visual Modul 2: dua buku catatan, pena emas dan pena gelap serta neraca tembaga. Raqib mencatat kebaikan, Atid mencatat keburukan."
+          "imageAlt": "Kad visual Modul 2: dua buku catatan, pena emas dan pena gelap serta neraca tembaga. Raqib mencatat kebaikan, Atid mencatat keburukan.",
+          "narration": "Malaikat Raqib mencatat amalan baik manusia, manakala Malaikat Atid mencatat amalan jahat manusia."
         },
         {
           "id": "m2-k3",
@@ -249,7 +256,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 2",
           "image": "images/courses/ketaatan-malaikat/m2-k3.webp",
-          "imageAlt": "Kad visual Modul 2: tiga gerbang simbolik — gerbang barzakh, gerbang taman dan gerbang besi."
+          "imageAlt": "Kad visual Modul 2: tiga gerbang simbolik — gerbang barzakh, gerbang taman dan gerbang besi.",
+          "narration": "Malaikat Munkar dan Nakir menyoal orang yang telah meninggal dunia di alam barzakh. Malaikat Ridhwan menjaga syurga dan Malaikat Malik menjaga neraka."
         },
         {
           "id": "m2-k4",
@@ -260,7 +268,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 2",
           "image": "images/courses/ketaatan-malaikat/m2-k4.webp",
-          "imageAlt": "Kad visual Modul 2: tasbih kayu, cahaya berbentuk Arasy, tanglung hati dan sayap cahaya di atas buku."
+          "imageAlt": "Kad visual Modul 2: tasbih kayu, cahaya berbentuk Arasy, tanglung hati dan sayap cahaya di atas buku.",
+          "narration": "Para malaikat juga sentiasa bertasbih kepada Allah, menanggung Arasy, membisikkan kebaikan ke dalam hati manusia, menghamparkan sayap kepada orang yang menuntut ilmu, serta mendoakan kesejahteraan dan keampunan kepada orang Islam yang taat."
         },
         {
           "id": "m2-k5",
@@ -272,7 +281,8 @@ const DATA = {
           "arabic": "إِنَّ اللَّهَ وَمَلَائِكَتَهُ وَأَهْلَ السَّمَاوَاتِ وَالْأَرَضِينَ حَتَّى النَّمْلَةَ فِي جُحْرِهَا وَحَتَّى الْحُوتَ لَيُصَلُّونَ عَلَى مُعَلِّمِ النَّاسِ الْخَيْرَ.",
           "sourcePage": "Sunan Al-Tirmizi 2685",
           "image": "images/courses/ketaatan-malaikat/m2-k5.webp",
-          "imageAlt": "Kad visual Modul 2: guru di hadapan kelas, semut di sarang dan ikan di lautan dihubungkan cahaya emas."
+          "imageAlt": "Kad visual Modul 2: guru di hadapan kelas, semut di sarang dan ikan di lautan dihubungkan cahaya emas.",
+          "narration": "Hadis riwayat Al-Tirmizi daripada Abu Umamah Al-Bahili RA menjelaskan bahawa Allah, para malaikat dan seluruh penduduk langit dan bumi mendoakan kebaikan kepada orang yang mengajarkan kebaikan kepada manusia."
         }
       ],
       "quiz": {
@@ -357,7 +367,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 3",
           "image": "images/courses/ketaatan-malaikat/m3-k1.webp",
-          "imageAlt": "Kad visual Modul 3: cahaya dan zarah berkilau di kiri, tanah liat dan siluet manusia di kanan."
+          "imageAlt": "Kad visual Modul 3: cahaya dan zarah berkilau di kiri, tanah liat dan siluet manusia di kanan.",
+          "narration": "Malaikat diciptakan daripada cahaya, tidak berjantina dan memiliki sayap. Manusia diciptakan daripada tanah dan air mani, berjantina serta tidak mempunyai sayap."
         },
         {
           "id": "m3-k2",
@@ -368,7 +379,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 3",
           "image": "images/courses/ketaatan-malaikat/m3-k2.webp",
-          "imageAlt": "Kad visual Modul 3: cawan dan kurma yang tidak disentuh di kiri, roti dan air di kanan."
+          "imageAlt": "Kad visual Modul 3: cawan dan kurma yang tidak disentuh di kiri, roti dan air di kanan.",
+          "narration": "Malaikat tidak bernafsu, tidak makan dan minum, tidak mati sehingga hari kiamat serta sentiasa taat kepada Allah. Manusia mempunyai nafsu, makan dan minum, akan merasai kematian, serta ada yang taat dan ada yang ingkar."
         },
         {
           "id": "m3-k3",
@@ -379,7 +391,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 3",
           "image": "images/courses/ketaatan-malaikat/m3-k3.webp",
-          "imageAlt": "Kad visual Modul 3: dua buku catatan, satu dengan bulu putih dan satu dengan syiling emas serta batu gelap."
+          "imageAlt": "Kad visual Modul 3: dua buku catatan, satu dengan bulu putih dan satu dengan syiling emas serta batu gelap.",
+          "narration": "Malaikat menjalankan tanggungjawab yang diperintahkan Allah tanpa mendapat balasan pahala. Manusia pula menerima balasan pahala bagi setiap kebaikan dan dosa bagi setiap kejahatan."
         },
         {
           "id": "m3-k4",
@@ -391,7 +404,8 @@ const DATA = {
           "arabic": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ قُوٓا۟ أَنفُسَكُمْ وَأَهْلِيكُمْ نَارًۭا وَقُودُهَا ٱلنَّاسُ وَٱلْحِجَارَةُ عَلَيْهَا مَلَٰٓئِكَةٌ غِلَاظٌۭ شِدَادٌۭ لَّا يَعْصُونَ ٱللَّهَ مَآ أَمَرَهُمْ وَيَفْعَلُونَ مَا يُؤْمَرُونَ",
           "sourcePage": "Surah Al-Tahrim 66:6",
           "image": "images/courses/ketaatan-malaikat/m3-k4.webp",
-          "imageAlt": "Kad visual Modul 3: gerbang besi dengan bara api dan bentuk perisai geometri, manuskrip Al-Quran di hadapan."
+          "imageAlt": "Kad visual Modul 3: gerbang besi dengan bara api dan bentuk perisai geometri, manuskrip Al-Quran di hadapan.",
+          "narration": "Surah Al-Tahrim ayat 6 menjelaskan bahawa malaikat penjaga neraka bersifat keras dan kasar serta tidak pernah menderhaka kepada Allah. Mereka sentiasa melaksanakan segala yang diperintahkan."
         },
         {
           "id": "m3-k5",
@@ -402,7 +416,8 @@ const DATA = {
           ],
           "sourcePage": "Rumusan Modul 3",
           "image": "images/courses/ketaatan-malaikat/m3-k5.webp",
-          "imageAlt": "Kad visual Modul 3: corak geometri Islam sempurna yang memancar daripada satu titik cahaya emas."
+          "imageAlt": "Kad visual Modul 3: corak geometri Islam sempurna yang memancar daripada satu titik cahaya emas.",
+          "narration": "Ketaatan malaikat kepada Allah bersifat mutlak. Segala perintah dilaksanakan tanpa bantahan, berbeza dengan manusia yang diberi pilihan dan akan dihisab."
         }
       ],
       "quiz": {
@@ -482,7 +497,8 @@ const DATA = {
           ],
           "sourcePage": "Nota Modul 4",
           "image": "images/courses/ketaatan-malaikat/m4-k1.webp",
-          "imageAlt": "Kad visual Modul 4: lima medali bercahaya mengelilingi hati di tengah — bintang, anak benih, perisai, mata dan siluet."
+          "imageAlt": "Kad visual Modul 4: lima medali bercahaya mengelilingi hati di tengah — bintang, anak benih, perisai, mata dan siluet.",
+          "narration": "Lima hikmah beriman kepada malaikat ialah meningkatkan keimanan kepada Allah, menggalakkan amal soleh, menambahkan rasa gerun untuk melakukan keburukan, menjadikan seseorang sentiasa berwaspada, dan membentuk peribadi Muslim yang sejati."
         },
         {
           "id": "m4-k2",
@@ -494,7 +510,8 @@ const DATA = {
           "arabic": "مَّا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌۭ",
           "sourcePage": "Surah Qaf 50:18",
           "image": "images/courses/ketaatan-malaikat/m4-k2.webp",
-          "imageAlt": "Kad visual Modul 4: meja pelajar dari atas dengan buku, telefon dan pena bercahaya yang menulis di udara."
+          "imageAlt": "Kad visual Modul 4: meja pelajar dari atas dengan buku, telefon dan pena bercahaya yang menulis di udara.",
+          "narration": "Surah Qaf ayat 18 menegaskan bahawa setiap perkataan yang dilafazkan dicatat oleh malaikat pengawas yang sentiasa sedia."
         },
         {
           "id": "m4-k3",
@@ -505,7 +522,8 @@ const DATA = {
           ],
           "sourcePage": "Doa harian",
           "image": "images/courses/ketaatan-malaikat/m4-k3.webp",
-          "imageAlt": "Kad visual Modul 4: siluet seseorang berdoa di atas sejadah, kitab amalan bercahaya di tangan kanan dan tingkap gerbang fajar."
+          "imageAlt": "Kad visual Modul 4: siluet seseorang berdoa di atas sejadah, kitab amalan bercahaya di tangan kanan dan tingkap gerbang fajar.",
+          "narration": "Doa yang digalakkan: Ya Allah, berikanlah kitab amalanku di tangan kananku, dan jauhilah aku daripada menerima kitab amalanku dengan tangan kiriku. Ya Arhamar Rahimin."
         },
         {
           "id": "m4-k4",
@@ -516,7 +534,8 @@ const DATA = {
           ],
           "sourcePage": "Penghayatan",
           "image": "images/courses/ketaatan-malaikat/m4-k4.webp",
-          "imageAlt": "Kad visual Modul 4: pelajar dari belakang berjalan di koridor sekolah menuju pintu bercahaya."
+          "imageAlt": "Kad visual Modul 4: pelajar dari belakang berjalan di koridor sekolah menuju pintu bercahaya.",
+          "narration": "Penghayatan terhadap keimanan kepada malaikat boleh dilakukan dengan menjaga lisan, melakukan kebaikan, membantu rakan, jujur dalam ujian dan sentiasa berwaspada dalam setiap tindakan."
         },
         {
           "id": "m4-k5",
@@ -527,7 +546,8 @@ const DATA = {
           ],
           "sourcePage": "Pentaksiran Akhir",
           "image": "images/courses/ketaatan-malaikat/m4-k5.webp",
-          "imageAlt": "Kad visual Modul 4: gerbang Islam terbuka kepada ufuk cerah, sijil dan pena tembaga di atas pelantar."
+          "imageAlt": "Kad visual Modul 4: gerbang Islam terbuka kepada ufuk cerah, sijil dan pena tembaga di atas pelantar.",
+          "narration": "Anda telah menamatkan empat modul Ketaatan Malaikat. Selesaikan pentaksiran akhir untuk melengkapkan kursus dan mendapatkan sijil."
         }
       ],
       "quiz": {

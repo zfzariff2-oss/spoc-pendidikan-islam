@@ -17,6 +17,7 @@ export interface SequenceItem {
 
 export interface SequenceCallbacks {
   onStart?: (index: number) => void;
+  onProgress?: (index: number, currentTime: number, duration: number) => void;
   onEnd?: (index: number) => void;
   onComplete?: () => void;
   onError?: (index: number, error?: unknown) => void;
@@ -39,6 +40,7 @@ function cleanupAudio(audio: HTMLAudioElement | null): void {
   audio.onended = null;
   audio.onerror = null;
   audio.onpause = null;
+  audio.ontimeupdate = null;
   try {
     audio.pause();
   } catch {
@@ -68,20 +70,37 @@ export function stopAllAudio(): void {
  * Main satu audio. Jika MP3 tidak wujud atau gagal dimainkan,
  * guna suara terbina dalam pelayar sebagai fallback.
  */
-export function playAudioOrSpeak(url: string, fallbackText: string, onEnd?: () => void): void {
+export function playAudioOrSpeak(
+  url: string,
+  fallbackText: string,
+  onEnd?: () => void,
+  onProgress?: (currentTime: number, duration: number) => void,
+): void {
   stopAllAudio();
   const audio = new Audio(url);
   audio.preload = "auto";
   currentAudio = audio;
 
   const finish = () => {
+    audio.ontimeupdate = null;
     if (currentAudio === audio) currentAudio = null;
     onEnd?.();
   };
 
+  audio.ontimeupdate = onProgress
+    ? () => {
+        if (currentAudio !== audio) return;
+        onProgress(
+          audio.currentTime,
+          Number.isFinite(audio.duration) ? audio.duration : 0,
+        );
+      }
+    : null;
+
   audio.onended = finish;
   audio.onerror = () => {
     if (currentAudio !== audio) return;
+    audio.ontimeupdate = null;
     currentAudio = null;
     speak(normalizeTtsText(fallbackText), onEnd);
   };
@@ -90,6 +109,7 @@ export function playAudioOrSpeak(url: string, fallbackText: string, onEnd?: () =
   if (promise) {
     promise.catch(() => {
       if (currentAudio !== audio) return;
+      audio.ontimeupdate = null;
       currentAudio = null;
       speak(normalizeTtsText(fallbackText), onEnd);
     });
@@ -121,6 +141,14 @@ export function playCardSequence(items: SequenceItem[], callbacks: SequenceCallb
     const current = index;
     const item = items[current];
     callbacks.onStart?.(current);
+    audio.ontimeupdate = () => {
+      if (token !== sequenceToken) return;
+      callbacks.onProgress?.(
+        current,
+        audio.currentTime,
+        Number.isFinite(audio.duration) ? audio.duration : 0,
+      );
+    };
     let settled = false;
     let fallbackStarted = false;
 
@@ -130,6 +158,7 @@ export function playCardSequence(items: SequenceItem[], callbacks: SequenceCallb
       audio.onended = null;
       audio.onerror = null;
       audio.onpause = null;
+      audio.ontimeupdate = null;
       if (token !== sequenceToken) return;
       if (!ok) {
         callbacks.onError?.(current, error);
@@ -144,6 +173,7 @@ export function playCardSequence(items: SequenceItem[], callbacks: SequenceCallb
       if (settled || fallbackStarted || token !== sequenceToken) return;
       fallbackStarted = true;
       audio.onerror = null;
+      audio.ontimeupdate = null;
       speak(normalizeTtsText(item.text), () => finish(true, error));
     };
 

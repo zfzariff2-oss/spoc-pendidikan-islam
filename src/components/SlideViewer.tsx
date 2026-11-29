@@ -48,6 +48,31 @@ function Equalizer() {
   );
 }
 
+/** Pecahkan naratif kepada ayat untuk sorotan semasa audio dimainkan. */
+function splitNarration(text: string): string[] {
+  return text
+    .replace(/\s+/g, " ")
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
+
+function activeNarrationIndex(
+  segments: string[],
+  progress: { currentTime: number; duration: number } | null,
+): number {
+  if (!progress || progress.duration <= 0) return -1;
+  const totalChars = segments.reduce((sum, segment) => sum + segment.length, 0);
+  if (totalChars <= 0) return -1;
+  const target = (progress.currentTime / progress.duration) * totalChars;
+  let accumulated = 0;
+  for (let index = 0; index < segments.length; index += 1) {
+    accumulated += segments[index].length;
+    if (target <= accumulated) return index;
+  }
+  return segments.length - 1;
+}
+
 function CardControls({
   state,
   replayEnabled,
@@ -267,6 +292,11 @@ function LessonSlide({
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
   const [introActive, setIntroActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [audioProgress, setAudioProgress] = useState<{
+    index: number;
+    currentTime: number;
+    duration: number;
+  } | null>(null);
   const introTokenRef = useRef(0);
   const replayEnabled = allComplete || sequenceState === "completed";
   const readyLabel = sequenceState === "paused" ? "Sambung Dengar" : "Mula Dengar";
@@ -276,6 +306,7 @@ function LessonSlide({
       setSequenceState("completed");
       setCurrentIndex(null);
       setIntroActive(false);
+      setAudioProgress(null);
     }
   }, [completedIndices.length, slide.body.length, sequenceState]);
 
@@ -288,6 +319,7 @@ function LessonSlide({
     setSequenceState("playing");
     setCurrentIndex(start);
     setIntroActive(true);
+    setAudioProgress(null);
 
     playAudioOrSpeak(slideTitleAudioUrl(slide.id), slide.title, () => {
       if (token !== introTokenRef.current) return;
@@ -301,17 +333,24 @@ function LessonSlide({
       }));
       playCardSequence(items, {
         onStart: (i) => setCurrentIndex(start + i),
-        onEnd: (i) => onCardCompleted(start + i),
+        onProgress: (i, currentTime, duration) =>
+          setAudioProgress({ index: start + i, currentTime, duration }),
+        onEnd: (i) => {
+          setAudioProgress(null);
+          onCardCompleted(start + i);
+        },
         onComplete: () => {
           setSequenceState("completed");
           setCurrentIndex(null);
           setIntroActive(false);
+          setAudioProgress(null);
           playSuccess();
         },
         onError: (i) => {
           setSequenceState("paused");
           setCurrentIndex(start + i);
           setIntroActive(false);
+          setAudioProgress(null);
           setError("Audio tidak dapat dimainkan. Tekan Sambung untuk cuba lagi.");
         },
       });
@@ -325,6 +364,7 @@ function LessonSlide({
     setSequenceState("paused");
     setCurrentIndex(null);
     setIntroActive(false);
+    setAudioProgress(null);
   }
 
   function replay(index: number) {
@@ -333,7 +373,15 @@ function LessonSlide({
       index === 0 && slide.narration
         ? slide.narration
         : narrationForCard(slide.body[index], index, variant);
-    playAudioOrSpeak(cardAudioUrl(slide.id, index), text);
+    playAudioOrSpeak(
+      cardAudioUrl(slide.id, index),
+      text,
+      slide.image ? () => setAudioProgress(null) : undefined,
+      slide.image
+        ? (currentTime, duration) =>
+            setAudioProgress({ index, currentTime, duration })
+        : undefined,
+    );
   }
 
   function stateFor(index: number): CardState {
@@ -612,6 +660,12 @@ function LessonSlide({
       arabic: slide.arabic,
       transcript: slide.narration ?? slide.body.join(" "),
     };
+    const transcriptText = slide.narration ?? slide.body.join(" ");
+    const transcriptSegments = splitNarration(transcriptText);
+    const activeSentence =
+      visualState === "playing" && !introActive && audioProgress?.index === 0
+        ? activeNarrationIndex(transcriptSegments, audioProgress)
+        : -1;
 
     return (
       <div className="animate-fade-up">
@@ -680,21 +734,36 @@ function LessonSlide({
             </div>
           )}
 
-          <details className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-            <summary className="cursor-pointer text-xs font-bold text-slate-600">
-              📝 Transkrip &amp; teks penuh
-            </summary>
-            <div className="mt-2 space-y-2">
-              {slide.narration ? (
-                <p className="whitespace-pre-wrap text-xs leading-6 text-slate-500">
-                  {slide.narration}
-                </p>
-              ) : (
-                slide.body.map((text, i) => (
-                  <p key={i} className="text-xs leading-6 text-slate-500">
-                    {text}
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold text-slate-600">
+                📝 Transkrip &amp; teks penuh
+              </p>
+              {visualState === "playing" && !introActive && (
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-forest">
+                  <Equalizer /> Sedang dibaca
+                </span>
+              )}
+            </div>
+            <div className="mt-2 space-y-1.5">
+              {transcriptSegments.length > 0 ? (
+                transcriptSegments.map((sentence, i) => (
+                  <p
+                    key={i}
+                    className={cn(
+                      "rounded-lg px-2 py-1 text-xs leading-6 transition-colors",
+                      i === activeSentence
+                        ? "bg-sun-light font-semibold text-slate-900"
+                        : "text-slate-500",
+                    )}
+                  >
+                    {sentence}
                   </p>
                 ))
+              ) : (
+                <p className="whitespace-pre-wrap text-xs leading-6 text-slate-500">
+                  {transcriptText}
+                </p>
               )}
               {slide.arabic && (
                 <p
@@ -706,7 +775,7 @@ function LessonSlide({
                 </p>
               )}
             </div>
-          </details>
+          </div>
         </div>
       </div>
     );
