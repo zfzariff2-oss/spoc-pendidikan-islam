@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import { COURSE } from "@/content/publicCourse";
+import { getCourseById } from "@/content/publicCourses";
 import { downloadCertificatePdf } from "@/lib/certificatePdf";
 import { playClick, playError, playSuccess } from "@/lib/sfx";
 import type { AdminCertificateRow } from "@/lib/types";
@@ -34,12 +34,15 @@ export default function AdminCertificatesPage() {
     playClick();
     setPending(row.certificate_number);
     try {
+      const courseContent = getCourseById(row.course_id ?? "");
       await downloadCertificatePdf({
         studentName: row.student_name ?? "Pelajar",
         className: row.class_name,
         certificateNumber: row.certificate_number,
         issuedAt: row.issued_at,
-        courseTitle: COURSE.title,
+        courseTitle: row.course_title ?? "SPOC Pendidikan Islam",
+        templateImage: courseContent?.course.certificateTemplate ?? "sijil-template.png",
+        mode: courseContent?.course.certificateMode ?? "FULL",
       });
       playSuccess();
     } catch (e) {
@@ -61,7 +64,7 @@ export default function AdminCertificatesPage() {
         </div>
       ) : rows.length === 0 ? (
         <div className="mt-6">
-          <EmptyState icon="🏆" title="Belum ada sijil dikeluarkan." desc="Sijil dijana selepas pelajar menghantar pentaksiran akhir." />
+          <EmptyState icon="🏆" title="Belum ada sijil dikeluarkan." desc="Sijil dijana selepas pelajar menghantar pentaksiran akhir dan semakan guru selesai." />
         </div>
       ) : (
         <div className="card-pop mt-6 overflow-hidden !p-0">
@@ -72,6 +75,7 @@ export default function AdminCertificatesPage() {
                   <th className="px-4 py-3 text-left font-bold">No. Sijil</th>
                   <th className="px-4 py-3 text-left font-bold">Nama</th>
                   <th className="px-4 py-3 text-left font-bold">Kelas</th>
+                  <th className="px-4 py-3 text-left font-bold">Kursus</th>
                   <th className="px-4 py-3 text-center font-bold">Markah</th>
                   <th className="px-4 py-3 text-center font-bold">Masa</th>
                   <th className="px-4 py-3 text-center font-bold">Tarikh</th>
@@ -88,6 +92,7 @@ export default function AdminCertificatesPage() {
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-800">{r.student_name ?? "—"}</td>
                     <td className="px-4 py-3 text-slate-500">{r.class_name ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{r.course_title ?? "—"}</td>
                     <td className="px-4 py-3 text-center">{r.score != null ? `${r.score}/${r.total}` : "—"}</td>
                     <td className="px-4 py-3 text-center font-mono text-xs">{formatDuration(r.duration_seconds)}</td>
                     <td className="px-4 py-3 text-center text-xs text-slate-400">{formatDateMY(r.issued_at)}</td>

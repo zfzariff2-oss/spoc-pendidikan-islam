@@ -58,6 +58,7 @@ export default function AdminStudentsPage() {
                 <tr>
                   <th className="px-4 py-3 text-left font-bold">Nama</th>
                   <th className="px-4 py-3 text-left font-bold">Kelas</th>
+                  <th className="px-4 py-3 text-left font-bold">Kursus</th>
                   <th className="px-4 py-3 text-left font-bold">Emel</th>
                   <th className="px-4 py-3 text-center font-bold">Modul</th>
                   <th className="px-4 py-3 text-center font-bold">Akhir</th>
@@ -76,12 +77,21 @@ export default function AdminStudentsPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-500">{r.class_name ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{r.course_title ?? "—"}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.email}</td>
                     <td className="px-4 py-3 text-center">
                       {r.completed_lessons}/{r.total_lessons}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      {r.final_score != null ? `${r.final_score}/${r.final_total}` : "—"}
+                      {r.final_grading_status === "PENDING" ? (
+                        <span className="rounded-full bg-sun-light px-2 py-0.5 text-[10px] font-bold text-sand-dark">
+                          ⏳ Semakan
+                        </span>
+                      ) : r.final_score != null ? (
+                        `${r.final_score}/${r.final_total}`
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="px-4 py-3 text-center font-mono text-xs">
                       {r.final_duration != null ? formatDuration(r.final_duration) : "—"}

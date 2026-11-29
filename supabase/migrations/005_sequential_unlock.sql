@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOOC Solat Mercu Kejayaan — Kunci modul berurutan
+-- SPOC Solat Mercu Kejayaan — Kunci modul berurutan
 -- Jalankan selepas 004_teachers_and_classes.sql.
 --
 -- Peraturan:

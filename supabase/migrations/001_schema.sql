@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOOC Solat Mercu Kejayaan — Skema Supabase
+-- SPOC Solat Mercu Kejayaan — Skema Supabase
 -- Jalankan di Supabase SQL Editor (sekali sahaja).
 -- ============================================================================
 

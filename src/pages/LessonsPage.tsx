@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { getModule } from "@/content/publicCourse";
+import { moduleById } from "@/content/publicCourses";
 import { isLessonUnlocked } from "@/lib/courseProgress";
 import SiteShell, { STUDENT_NAV } from "@/components/SiteShell";
 import LessonCard from "@/components/LessonCard";
@@ -36,7 +36,7 @@ export default function LessonsPage() {
       ) : (
         <section className="mt-6 grid gap-5 md:grid-cols-2" aria-label="Senarai modul">
           {data.lessons.map((l, index) => {
-            const contentModule = getModule(l.lesson_id);
+            const contentModule = moduleById(l.lesson_id);
             return (
               <LessonCard
                 key={l.lesson_id}
@@ -45,6 +45,8 @@ export default function LessonsPage() {
                 quizHref={contentModule ? `/kuiz/${contentModule.quiz.id}` : undefined}
                 unlocked={isLessonUnlocked(data.lessons, index)}
                 lockedBy={index > 0 ? data.lessons[index - 1].title : undefined}
+                coverImage={contentModule?.coverImage}
+                coverAlt={contentModule?.coverAlt}
               />
             );
           })}

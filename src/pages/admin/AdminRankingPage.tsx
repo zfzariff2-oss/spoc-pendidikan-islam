@@ -51,7 +51,8 @@ export default function AdminRankingPage() {
                   <th className="px-4 py-3 text-center font-bold">Rank</th>
                   <th className="px-4 py-3 text-left font-bold">Nama</th>
                   <th className="px-4 py-3 text-left font-bold">Kelas</th>
-                  <th className="px-4 py-3 text-center font-bold">Betul</th>
+                  <th className="px-4 py-3 text-left font-bold">Kursus</th>
+                  <th className="px-4 py-3 text-center font-bold">Markah</th>
                   <th className="px-4 py-3 text-center font-bold">%</th>
                   <th className="px-4 py-3 text-center font-bold">Masa</th>
                   <th className="px-4 py-3 text-center font-bold">Tarikh</th>
@@ -59,12 +60,13 @@ export default function AdminRankingPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {rows.map((r) => (
-                  <tr key={`${r.student_id}-${r.rank}`} className={cn("even:bg-slate-50/70", r.rank <= 3 && "font-semibold")}>
+                  <tr key={`${r.course_id ?? "course"}-${r.student_id}-${r.rank}`} className={cn("even:bg-slate-50/70", r.rank <= 3 && "font-semibold")}>
                     <td className="px-4 py-3 text-center">
                       {r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : `#${r.rank}`}
                     </td>
                     <td className="px-4 py-3 text-slate-800">{r.full_name ?? "—"}</td>
                     <td className="px-4 py-3 text-slate-500">{r.class_name ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{r.course_title ?? "—"}</td>
                     <td className="px-4 py-3 text-center text-forest">{r.score}/{r.total}</td>
                     <td className="px-4 py-3 text-center">{r.percentage}%</td>
                     <td className="px-4 py-3 text-center font-mono text-xs">{formatDuration(r.duration_seconds)}</td>

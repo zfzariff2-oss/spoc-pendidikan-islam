@@ -82,6 +82,11 @@ export default function LeaderboardPage() {
         </div>
       ) : (
         <div className="mt-6 space-y-5">
+          {dash?.final.status === "PENDING_GRADING" && (
+            <Alert kind="info">
+              Jawapan subjektif anda sedang disemak guru. Kedudukan ranking akan dikemas kini selepas semakan selesai.
+            </Alert>
+          )}
           <div className="card-pop overflow-hidden !p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -90,7 +95,7 @@ export default function LeaderboardPage() {
                     <th className="px-3 py-3 text-center font-bold">Rank</th>
                     <th className="px-3 py-3 text-left font-bold">Nama</th>
                     <th className="px-3 py-3 text-left font-bold">Kelas</th>
-                    <th className="px-3 py-3 text-center font-bold">Betul</th>
+                    <th className="px-3 py-3 text-center font-bold">Markah</th>
                     <th className="px-3 py-3 text-center font-bold">%</th>
                     <th className="px-3 py-3 text-center font-bold">Masa</th>
                     <th className="px-3 py-3 text-center font-bold">Tarikh</th>
@@ -120,7 +125,9 @@ export default function LeaderboardPage() {
 
           {!me && (
             <Alert kind="info">
-              Anda belum mempunyai kedudukan. Selesaikan pentaksiran akhir untuk masuk ranking.
+              {dash?.final.status === "PENDING_GRADING"
+                ? "Ranking anda akan dikemas kini selepas semakan guru selesai."
+                : "Anda belum mempunyai kedudukan. Selesaikan pentaksiran akhir untuk masuk ranking."}
             </Alert>
           )}
         </div>

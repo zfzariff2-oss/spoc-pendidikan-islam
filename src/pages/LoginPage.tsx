@@ -6,8 +6,8 @@ import GoogleSignIn from "@/components/GoogleSignIn";
 import { Alert, Field, PrimaryButton, TextInput } from "@/components/ui";
 
 const HIGHLIGHTS = [
-  { icon: "📖", text: "7 modul interaktif tentang solat" },
-  { icon: "🧠", text: "Kuiz modul + pentaksiran akhir 20 soalan" },
+  { icon: "📖", text: "Modul interaktif mengikut kursus anda" },
+  { icon: "🧠", text: "Kuiz pelbagai bentuk + pentaksiran akhir" },
   { icon: "🏅", text: "Ranking markah & sijil pencapaian" },
 ];
 
@@ -53,14 +53,14 @@ export default function LoginPage() {
           🕌
         </span>
         <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-[11px] font-bold tracking-[0.25em] backdrop-blur-sm">
-          🕌 SOLAT MERCU KEJAYAAN • TINGKATAN 1
+          🕌 SPOC PENDIDIKAN ISLAM • TINGKATAN 1 &amp; 2
         </span>
         <h1 className="font-display mt-5 max-w-lg text-4xl font-extrabold leading-tight md:text-5xl">
-          Belajar solat, fahami hikmahnya, amalkan dengan khusyuk.
+          Belajar Pendidikan Islam, fahami dalil, amalkan dengan istiqamah.
         </h1>
         <p className="mt-5 max-w-md text-sm leading-7 text-white/80">
-          Ikuti 7 modul interaktif, jawab kuiz dan takluki pentaksiran akhir untuk melayakkan sijil
-          pencapaian anda.
+          Ikuti modul interaktif mengikut kelas anda, jawab kuiz dan takluki pentaksiran akhir untuk
+          melayakkan sijil pencapaian anda.
         </p>
         <ul className="mt-8 grid gap-3">
           {HIGHLIGHTS.map((h) => (

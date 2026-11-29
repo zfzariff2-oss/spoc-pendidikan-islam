@@ -1,8 +1,10 @@
 /**
- * Menjana audio Google Cloud TTS untuk tajuk slaid, setiap kad slaid dan soalan.
+ * Menjana audio Google Cloud TTS untuk tajuk slaid, setiap kad slaid dan soalan
+ * bagi SEMUA kursus (T1 + T2).
  *
  * Key TIDAK disimpan dalam repo. Jalankan:
  *   GOOGLE_TTS_API_KEY="..." node scripts/generate-google-tts.mjs
+ *   GOOGLE_TTS_API_KEY="..." node scripts/generate-google-tts.mjs --course=t2
  *
  * Guna --force untuk jana semula fail sedia ada.
  */
@@ -14,7 +16,12 @@ import { narrationForCard, slideCardVariant } from "../src/lib/cardText.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "..");
-const { MODULES, FINAL_QUIZ } = await import("../src/content/course.ts");
+const { MODULES: T1_MODULES, FINAL_QUIZ: T1_FINAL } = await import(
+  "../src/content/course.ts"
+);
+const { T2_MODULES, T2_FINAL_QUIZ } = await import(
+  "../src/content/ketaatanMalaikatCourse.ts"
+);
 
 const API_KEY = process.env.GOOGLE_TTS_API_KEY;
 if (!API_KEY) {
@@ -23,6 +30,9 @@ if (!API_KEY) {
 }
 
 const force = process.argv.includes("--force");
+const courseArg = process.argv.find((arg) => arg.startsWith("--course="));
+const courseFilter = courseArg ? courseArg.split("=")[1] : null;
+
 const outRoot = path.join(root, "public", "audio", "tts");
 const titlesDir = path.join(outRoot, "titles");
 const cardsDir = path.join(outRoot, "cards");
@@ -78,41 +88,92 @@ async function synthesize(text, outPath, label, attempt = 1) {
   await sleep(160);
 }
 
-const cardCount = MODULES.reduce(
-  (total, m) => total + m.slides.reduce((sum, s) => sum + s.body.length, 0),
-  0,
-);
-const slideCount = MODULES.reduce((total, m) => total + m.slides.length, 0);
-console.log(`Menjana ${slideCount} audio tajuk, ${cardCount} audio kad…`);
+function questionNarration(question) {
+  const type = question.type ?? "MCQ";
+  let text = question.question.replace(/\{\{blank\}\}/g, "kosong");
 
-for (const module of MODULES) {
-  for (const slide of module.slides) {
-    await synthesize(
-      normalizeTtsText(`${slide.title}.`),
-      path.join(titlesDir, `${slide.id}.mp3`),
-      `${slide.id}-title`,
-    );
+  if (type === "MCQ") {
+    const options = [question.optionA, question.optionB, question.optionC, question.optionD]
+      .map((option, index) => ({ option, key: "ABCD"[index] }))
+      .filter(({ option }) => option && option.trim())
+      .map(({ option, key }) => `Pilihan ${key}. ${option}`)
+      .join(". ");
+    text += `. ${options}.`;
+  } else if (type === "TRUE_FALSE") {
+    text += ". Pilih betul atau salah.";
+  } else if (type === "FILL_BLANK") {
+    text += `. Pilihan jawapan: ${(question.wordBank ?? []).join(", ")}.`;
+  } else if (type === "MATCHING") {
+    const left = (question.leftItems ?? [])
+      .map((item) => `${item.key}. ${item.text}`)
+      .join(". ");
+    const right = (question.rightItems ?? [])
+      .map((item) => `${item.key}. ${item.text}`)
+      .join(". ");
+    text += `. Ruang A: ${left}. Ruang B: ${right}.`;
+  }
 
-    const variant = slideCardVariant(module.order, slide.type);
-    for (let i = 0; i < slide.body.length; i++) {
-      const text = normalizeTtsText(narrationForCard(slide.body[i], i, variant));
-      const outPath = path.join(cardsDir, `${slide.id}-${i}.mp3`);
-      await synthesize(text, outPath, `${slide.id}-${i}`);
+  return normalizeTtsText(text);
+}
+
+const courses = [
+  {
+    key: "t1",
+    label: "Solat Mercu Kejayaan",
+    modules: T1_MODULES,
+    finalQuiz: T1_FINAL,
+  },
+  {
+    key: "t2",
+    label: "Ketaatan Malaikat",
+    modules: T2_MODULES,
+    finalQuiz: T2_FINAL_QUIZ,
+  },
+].filter((course) => !courseFilter || course.key === courseFilter);
+
+for (const course of courses) {
+  const slideCount = course.modules.reduce((total, module) => total + module.slides.length, 0);
+  const cardCount = course.modules.reduce(
+    (total, module) => total + module.slides.reduce((sum, slide) => sum + slide.body.length, 0),
+    0,
+  );
+  console.log(`\n=== ${course.label}: ${slideCount} tajuk, ${cardCount} kad ===`);
+
+  for (const module of course.modules) {
+    for (const slide of module.slides) {
+      await synthesize(
+        normalizeTtsText(`${slide.title}.`),
+        path.join(titlesDir, `${slide.id}.mp3`),
+        `${slide.id}-title`,
+      );
+
+      const variant = slideCardVariant(module.order, slide.type);
+      for (let index = 0; index < slide.body.length; index++) {
+        const text =
+          index === 0 && slide.narration
+            ? slide.narration
+            : narrationForCard(slide.body[index], index, variant);
+        await synthesize(
+          normalizeTtsText(text),
+          path.join(cardsDir, `${slide.id}-${index}.mp3`),
+          `${slide.id}-${index}`,
+        );
+      }
     }
+  }
+
+  const questions = [
+    ...course.modules.flatMap((module) => module.quiz.questions),
+    ...course.finalQuiz.questions,
+  ];
+  console.log(`--- ${questions.length} soalan ---`);
+  for (const question of questions) {
+    await synthesize(
+      questionNarration(question),
+      path.join(questionsDir, `${question.id}.mp3`),
+      question.id,
+    );
   }
 }
 
-const allQuestions = [...MODULES.flatMap((m) => m.quiz.questions), ...FINAL_QUIZ.questions];
-console.log(`Menjana ${allQuestions.length} audio soalan…`);
-
-for (const q of allQuestions) {
-  const options = [q.optionA, q.optionB, q.optionC, q.optionD]
-    .filter((t) => t && t.trim())
-    .map((t, idx) => `Pilihan ${"ABCD"[idx]}. ${t}`)
-    .join(". ");
-  const text = normalizeTtsText(`${q.question}. ${options}`);
-  const outPath = path.join(questionsDir, `${q.id}.mp3`);
-  await synthesize(text, outPath, q.id);
-}
-
-console.log("Selesai.");
+console.log("\nSelesai.");

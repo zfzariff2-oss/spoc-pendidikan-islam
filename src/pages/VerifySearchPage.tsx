@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { COURSE_TITLE } from "@/lib/config";
 import { Field, PrimaryButton, TextInput } from "@/components/ui";
 
 export default function VerifySearchPage() {
@@ -15,7 +14,7 @@ export default function VerifySearchPage() {
         </span>
         <h1 className="font-display mt-3 text-3xl font-extrabold text-slate-900">Sahkan Sijil</h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">
-          Masukkan nombor sijil untuk menyemak kesahihannya. Nombor sijil terdapat pada sijil {COURSE_TITLE}.
+          Masukkan nombor sijil untuk menyemak kesahihannya. Nombor sijil terdapat pada sijil anda.
         </p>
         <form
           className="mt-6 grid gap-4"

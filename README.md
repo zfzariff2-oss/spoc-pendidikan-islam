@@ -1,27 +1,27 @@
-# MOOC Solat Mercu Kejayaan
+# SPOC Pendidikan Islam
 
-Platform MOOC statik untuk **Pendidikan Islam Tingkatan 1 — Solat Mercu Kejayaan**.
+Platform SPOC statik untuk **Pendidikan Islam Tingkatan 1 & 2**.
 Dibina dengan **Vite + React + TypeScript + Tailwind CSS**, menggunakan **Supabase**
 untuk auth/database dan **Google Sheets** untuk laporan.
 
-- **7 modul** pembelajaran berurutan — modul seterusnya hanya terbuka selepas nota dan kuiz modul sebelumnya selesai
-- **35 soalan kuiz modul** (5 per modul, lulus 80%, percubaan tanpa had)
-- **20 soalan pentaksiran akhir** (10 objektif, 5 Betul/Salah, 5 padanan)
-- **Satu percubaan** pentaksiran akhir
-- **Ranking** top 20 + kedudukan sendiri (markah tertinggi, masa terpantas)
-- **Sijil** diberikan selepas pentaksiran dihantar, tanpa mengira markah
-- **Google Sheets sync** setiap kali hantar + butang sync semua
-- **Kesan bunyi** klik / betul / berjaya / salah / ralat
-- **TTS Bahasa Melayu** membaca tajuk slaid, label setiap kad, kemudian kandungan; singkatan `SAW` / `SWT` / `RA` disebut penuh
-- **Layout kad berbeza** mengikut modul: editorial, checklist, timeline, bento, split, infografik manfaat, quote
-- **Audio auto-sambung**: tekan kad pertama → tajuk slaid → kad 1, 2, 3… dimainkan dan ditanda selesai automatik
-- **Kelas pelajar** dipilih daripada senarai tetap 11 kelas Tingkatan 1
-- Admin: pelajar, keputusan, ranking, sijil, Guru Kelas, tetapan Sheet
-- **Guru Kelas**: satu atau lebih kelas, hanya melihat pelajar dan data kelas yang ditetapkan
+- **Dua kursus dalam satu portal**:
+  - **Solat Mercu Kejayaan** (Tingkatan 1) — 7 modul, 35 item kuiz, 20 item pentaksiran akhir.
+  - **Ketaatan Malaikat** (Tingkatan 2) — 4 modul, 20 item kuiz (isi tempat kosong, padanan, betul/salah, MCQ), 20 item pentaksiran akhir auto-markah.
+- **Kelas menentukan kursus**: `1 ...` → Solat Mercu Kejayaan, `2 ...` → Ketaatan Malaikat.
+- **Modul berurutan** — modul seterusnya hanya terbuka selepas nota dan kuiz modul sebelumnya selesai.
+- **Satu percubaan** pentaksiran akhir.
+- **Ranking** top 20 + kedudukan sendiri, dikira mengikut kursus.
+- **Sijil** selepas pentaksiran akhir; templat T1 dan T2 berasingan.
+- **Google Sheets sync** setiap kali hantar + butang sync semua.
+- **TTS Bahasa Melayu** untuk tajuk slaid, kad dan soalan; singkatan `SAW` / `SWT` / `RA` disebut penuh.
+- **Kad visual T2** menggunakan imej 2:3 (1024 × 1536) yang responsif tanpa potongan teks.
+- **Kelas pelajar** daripada senarai tetap 11 kelas T1 dan 11 kelas T2.
+- Admin: pelajar, keputusan, semakan subjektif (masa depan), ranking, sijil, Guru Kelas, tetapan Sheet.
+- **Guru Kelas**: satu atau lebih kelas, hanya melihat pelajar dan data kelas yang ditetapkan.
 
 ## URL
 
-- GitHub Pages: `https://zfzariff2-oss.github.io/mooc-solat-mercu-kejayaan/`
+- GitHub Pages: `https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/`
 - Supabase: `https://ghrzskkcxkezczxlnugr.supabase.co`
 - Google Sheet: `1XNTSigIP-OdgvaSczIlLaFpAJUtq3gXle5OqGtgUWL4`
 
@@ -48,31 +48,40 @@ Buka **Supabase SQL Editor**:
 
 Jalankan sama ada:
 
-- **`supabase/setup.sql`** (semua sekali gus), atau
+- **`supabase/setup.sql`** (semua sekali gus — disyorkan untuk pemasangan baharu), atau
 - fail mengikut urutan:
   1. `supabase/migrations/001_schema.sql`
   2. `supabase/migrations/002_rpc.sql`
-  3. `supabase/migrations/003_seed.sql`
-  4. `supabase/migrations/004_teachers_and_classes.sql`
-  5. `supabase/migrations/005_sequential_unlock.sql`
+  3. `supabase/migrations/004_teachers_and_classes.sql`
+  4. `supabase/migrations/005_sequential_unlock.sql`
+  5. `supabase/migrations/006_multi_course_and_grading.sql`
+  6. `supabase/migrations/003_seed.sql` (seed T1)
+  7. `supabase/migrations/007_t2_seed.sql` (seed T2)
 
-Bagi pangkalan data sedia ada:
-- jalankan **`004_teachers_and_classes.sql`** untuk peranan Guru Kelas, senarai kelas tetap dan RPC berskop kelas;
-- jalankan **`005_sequential_unlock.sql`** untuk kunci modul berurutan, kunci kuiz sehingga nota selesai dan pembukaan modul seterusnya hanya selepas kuiz lulus.
+Bagi pangkalan data sedia ada yang sudah mempunyai T1:
+- jalankan **`006_multi_course_and_grading.sql`** untuk multi-kursus, kelas T2,
+  jenis soalan baharu dan sijil SPOC;
+- jalankan **`007_t2_seed.sql`** untuk memasukkan kursus Ketaatan Malaikat.
 
-`003_seed.sql` dijana daripada kandungan frontend. Jika kandungan berubah:
+`003_seed.sql` dan `007_t2_seed.sql` dijana daripada kandungan frontend. Jika kandungan berubah:
 
 ```bash
 npm run generate:keys
 ```
 
-Kemudian jalankan semula `003_seed.sql`.
+Kemudian jalankan semula seed kursus yang berkenaan. **Jangan** jalankan semula
+seed semasa pelajar sedang menjawab.
 
 Audio TTS Bahasa Melayu dijana sebagai fail MP3 statik untuk **tajuk slaid**,
-**setiap kad** (label + kandungan) dan **soalan**:
+**setiap kad** (naratif penuh) dan **soalan**:
 
 ```bash
+# Google Cloud TTS (perlu API key)
 GOOGLE_TTS_API_KEY="..." npm run generate:tts
+
+# Edge TTS (percuma, tanpa API key)
+python -m pip install --user edge-tts
+npm run generate:tts:edge
 ```
 
 Di Windows PowerShell:
@@ -81,9 +90,11 @@ Di Windows PowerShell:
 $env:GOOGLE_TTS_API_KEY="..."; npm run generate:tts
 ```
 
-Guna `npm run generate:tts -- --force` untuk jana semula semua fail. Key hanya
-digunakan semasa penjanaan dan **tidak** disimpan dalam repo/frontend. Jika key
-pernah dikongsi, hadkan penggunaannya pada Google Cloud Console dan tukar key baharu.
+Guna `-- --force` untuk jana semula semua fail. Key Google hanya digunakan
+semasa penjanaan dan **tidak** disimpan dalam repo/frontend. Jika key pernah
+dikongsi, hadkan penggunaannya pada Google Cloud Console dan tukar key baharu.
+Edge TTS menggunakan suara `ms-MY-YasminNeural`; Google TTS menggunakan
+`ms-MY-Wavenet-A`.
 
 Fail audio disimpan di:
 
@@ -98,17 +109,18 @@ Jika fail audio tiada, frontend menggunakan Web Speech API sebagai fallback.
 1. Buka [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
    - **Authorized JavaScript origins:**
      - `http://localhost:5173`
-     - `https://zfzariff2-oss.github.io`
+     - `https://zariffzainudin-netizen.github.io`
+     - `https://zfzariff2-oss.github.io` (jika portal lama masih digunakan)
    - **Authorized redirect URIs:**
      - `https://ghrzskkcxkezczxlnugr.supabase.co/auth/v1/callback`
 2. Di Supabase Dashboard → **Authentication → Providers → Google**:
    - Enable.
    - Masukkan **Client ID** dan **Client Secret**.
 3. Di Supabase → **Authentication → URL Configuration**:
-   - Site URL: `https://zfzariff2-oss.github.io/mooc-solat-mercu-kejayaan`
+   - Site URL: `https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam`
    - Redirect URLs:
      - `http://localhost:5173/**`
-     - `https://zfzariff2-oss.github.io/mooc-solat-mercu-kejayaan/**`
+     - `https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/**`
 
 Admin: emel **`zfzariff2@gmail.com`** akan diberi peranan `ADMIN` secara automatik oleh trigger.
 Emel lain akan menjadi `STUDENT` dan perlu mengisi nama penuh + kelas.
@@ -116,9 +128,11 @@ Emel lain akan menjadi `STUDENT` dan perlu mengisi nama penuh + kelas.
 ### Guru Kelas
 
 1. Log masuk sebagai admin → **Guru Kelas**.
-2. Masukkan emel Google guru dan tandakan satu atau lebih kelas (11 kelas tersedia):
+2. Masukkan emel Google guru dan tandakan satu atau lebih kelas (11 kelas T1 + 11 kelas T2):
    `1 AMANAH`, `1 BUDIMAN`, `1 CEKAL`, `1 DAMAI`, `1 EHSAN`, `1 FIKRAH`,
-   `1 GIGIH`, `1 JUJUR`, `1 IKHLAS`, `1 KUKUH`, `1 MURNI`.
+   `1 GIGIH`, `1 JUJUR`, `1 IKHLAS`, `1 KUKUH`, `1 MURNI`,
+   `2 AMANAH`, `2 BUDIMAN`, `2 CEKAL`, `2 DAMAI`, `2 EHSAN`, `2 FIKRAH`,
+   `2 GIGIH`, `2 JUJUR`, `2 IKHLAS`, `2 KUKUH`, `2 MURNI`.
 3. Jika guru belum pernah log masuk, status menunjukkan **Menunggu Log Masuk**.
    Apabila guru log masuk dengan emel tersebut, akaunnya automatik menjadi
    `TEACHER` (label **Guru Kelas**).
@@ -164,19 +178,19 @@ Tab yang akan dicipta:
 
 ## 4. Deploy GitHub Pages
 
-Repo: `mooc-solat-mercu-kejayaan` (public, project site).
+Repo: `spoc-pendidikan-islam` (public, project site).
 
 ```bash
 git init
 git add .
-git commit -m "MOOC Solat Mercu Kejayaan"
+git commit -m "SPOC Pendidikan Islam — portal T1 & T2"
 git branch -M main
-git remote add origin https://github.com/zfzariff2-oss/mooc-solat-mercu-kejayaan.git
+git remote add origin https://github.com/zariffzainudin-netizen/spoc-pendidikan-islam.git
 git push -u origin main
 ```
 
 GitHub Actions (`.github/workflows/deploy.yml`) akan build dan deploy ke
-`https://zfzariff2-oss.github.io/mooc-solat-mercu-kejayaan/`.
+`https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/`.
 
 Jika perlu, di GitHub → **Settings → Pages** pilih source **GitHub Actions**.
 

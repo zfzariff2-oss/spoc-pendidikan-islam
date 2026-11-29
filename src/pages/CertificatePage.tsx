@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { COURSE } from "@/content/publicCourse";
+import { getCourseById } from "@/content/publicCourses";
 import { downloadCertificatePdf } from "@/lib/certificatePdf";
 import { playError, playSuccess } from "@/lib/sfx";
 import SiteShell, { STUDENT_NAV } from "@/components/SiteShell";
@@ -16,6 +16,9 @@ export default function CertificatePage() {
   const [pdfError, setPdfError] = useState<string | null>(null);
 
   const cert = data?.certificate ?? null;
+  const courseContent = data ? getCourseById(data.course.id) : undefined;
+  const templateImage = courseContent?.course.certificateTemplate ?? "sijil-template.png";
+  const certificateMode = courseContent?.course.certificateMode ?? "FULL";
 
   async function download() {
     if (!cert || !data) return;
@@ -27,7 +30,9 @@ export default function CertificatePage() {
         className: cert.class_name ?? data.profile.class_name,
         certificateNumber: cert.certificate_number,
         issuedAt: cert.issued_at,
-        courseTitle: COURSE.title,
+        courseTitle: cert.course_title ?? data.course.title,
+        templateImage,
+        mode: certificateMode,
       });
       playSuccess();
     } catch (e) {
@@ -48,7 +53,7 @@ export default function CertificatePage() {
       <PageHeader
         kicker="SIJIL PENYERTAAN"
         title="Sijil Saya"
-        desc="Sijil dikeluarkan selepas anda menghantar Pentaksiran Akhir, tanpa mengira markah."
+        desc="Sijil dikeluarkan selepas anda melengkapkan pentaksiran akhir dan semakan guru (jika ada soalan subjektif)."
       />
 
       {loading ? (
@@ -64,7 +69,9 @@ export default function CertificatePage() {
             className={cert.class_name ?? data.profile.class_name}
             certificateNumber={cert.certificate_number}
             issuedAt={cert.issued_at}
-            courseTitle={COURSE.title}
+            courseTitle={cert.course_title ?? data.course.title}
+            templateImage={templateImage}
+            mode={certificateMode}
             onDownload={download}
             downloadPending={pending}
           />
@@ -99,23 +106,36 @@ export default function CertificatePage() {
                     ? " • Seterusnya: Pentaksiran Akhir"
                     : data.final.status === "IN_PROGRESS"
                       ? " • Pentaksiran sedang dijawab"
-                      : " • Selesaikan semua modul dahulu"}
+                      : data.final.status === "PENDING_GRADING"
+                        ? " • Menunggu semakan guru"
+                        : data.final.status === "SUBMITTED"
+                          ? " • Sijil sedang disediakan"
+                          : " • Selesaikan semua modul dahulu"}
                 </p>
               </div>
               <span aria-hidden className="text-4xl">🏆</span>
             </div>
             <div className="mt-5">
               <Link
-                to={data.final.status === "READY" || data.final.status === "IN_PROGRESS" || data.final.status === "SUBMITTED" ? "/pentaksiran" : "/pelajaran"}
+                to={
+                  data.final.status === "READY" ||
+                  data.final.status === "IN_PROGRESS" ||
+                  data.final.status === "PENDING_GRADING" ||
+                  data.final.status === "SUBMITTED"
+                    ? "/pentaksiran"
+                    : "/pelajaran"
+                }
                 className="transition-soft inline-flex items-center rounded-full bg-forest px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-forest/25 hover:bg-forest-light"
               >
                 {data.final.status === "READY"
                   ? "Ambil Pentaksiran Akhir →"
                   : data.final.status === "IN_PROGRESS"
                     ? "Sambung Pentaksiran →"
-                    : data.final.status === "SUBMITTED"
-                      ? "Lihat Keputusan →"
-                      : "Teruskan belajar →"}
+                    : data.final.status === "PENDING_GRADING"
+                      ? "Lihat Status Semakan →"
+                      : data.final.status === "SUBMITTED"
+                        ? "Lihat Keputusan →"
+                        : "Teruskan belajar →"}
               </Link>
             </div>
           </div>
@@ -123,9 +143,11 @@ export default function CertificatePage() {
             icon="🎓"
             title="Anda belum memperoleh sijil."
             desc={
-              data.final.status === "SUBMITTED"
-                ? "Sijil sedang disediakan. Jika masih tiada, hubungi guru anda."
-                : "Selesaikan semua modul dan hantar Pentaksiran Akhir untuk melayakkan sijil."
+              data.final.status === "PENDING_GRADING"
+                ? "Sijil akan dikeluarkan selepas guru menyemak jawapan struktur/KBAT anda."
+                : data.final.status === "SUBMITTED"
+                  ? "Sijil sedang disediakan. Jika masih tiada, hubungi guru anda."
+                  : "Selesaikan semua modul dan hantar Pentaksiran Akhir untuk melayakkan sijil."
             }
           />
         </div>

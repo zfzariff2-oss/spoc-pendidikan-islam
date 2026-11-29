@@ -30,4 +30,4 @@ export const ADMIN_EMAIL = "zfzariff2@gmail.com";
 
 export const COURSE_TITLE = "Solat Mercu Kejayaan";
 export const COURSE_SUBTITLE = "Pendidikan Islam Tingkatan 1";
-export const COURSE_FULL_TITLE = `MOOC ${COURSE_TITLE} — ${COURSE_SUBTITLE}`;
+export const COURSE_FULL_TITLE = `SPOC ${COURSE_TITLE} — ${COURSE_SUBTITLE}`;

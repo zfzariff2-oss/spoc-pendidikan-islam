@@ -27,6 +27,24 @@ export const CERT_LAYOUT = {
   certificateNumber: { x: 768, baseline: 838.5, maxWidth: 345, size: 28.2 },
 } as const;
 
+/**
+ * Susun atur untuk templat Ketaatan Malaikat yang sudah mempunyai teks statik.
+ * Hanya ruang nama, kelas, tarikh dan nombor sijil perlu diisi.
+ */
+export const CERT_LAYOUT_T2 = {
+  name: { x: 768, baseline: 602, maxWidth: 880, size: 46 },
+  className: { x: 825, baseline: 654, maxWidth: 200, size: 26 },
+  date: { x: 1007, baseline: 754, maxWidth: 200, size: 20 },
+  certificateNumber: { x: 935, baseline: 825, maxWidth: 230, size: 22 },
+} as const;
+
+export type CertificateMode = "FULL" | "FIELDS";
+
+export function certificateClassValue(className: string | null | undefined): string {
+  const value = className?.trim();
+  return value || "—";
+}
+
 export function certificateClassText(className: string | null | undefined): string {
   const value = className?.trim();
   return `Kelas: ${value || "—"}`;
@@ -39,7 +57,7 @@ export function certificateNumberText(certificateNumber: string): string {
 export function certificateSentence(courseTitle: string, issuedAt: string) {
   const date = formatDateMY(issuedAt);
   return {
-    line1: "Telah berjaya menamatkan kursus MOOC Pendidikan Islam",
+    line1: "Telah berjaya menamatkan kursus SPOC Pendidikan Islam",
     line2Before: "bertajuk ",
     line2Course: courseTitle,
     line2After: ` pada ${date}.`,

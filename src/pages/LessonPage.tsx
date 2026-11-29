@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { getModule } from "@/content/publicCourse";
+import { courseForClass, findModule } from "@/content/publicCourses";
 import { findLessonIndex, isLessonUnlocked } from "@/lib/courseProgress";
+import { assetUrl } from "@/lib/asset";
 import { supabase } from "@/lib/supabase";
 import SlideViewer from "@/components/SlideViewer";
 import { Alert, Loading } from "@/components/ui";
@@ -18,11 +19,17 @@ export default function LessonPage() {
     error: dashboardError,
     reload: reloadDashboard,
   } = useDashboard();
-  const module = lessonId ? getModule(lessonId) : undefined;
+  const studentCourse = courseForClass(profile?.class_name);
+  const moduleEntry = lessonId ? findModule(lessonId) : undefined;
+  const module =
+    moduleEntry && moduleEntry.course.course.id === studentCourse.course.id
+      ? moduleEntry.module
+      : undefined;
   const [viewed, setViewed] = useState<string[]>([]);
   const [pendingMarks, setPendingMarks] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [coverFailed, setCoverFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -155,9 +162,19 @@ export default function LessonPage() {
             <h1 className="font-display mt-2 text-2xl font-extrabold text-slate-900 md:text-3xl">{module.title}</h1>
             {module.description && <p className="mt-1.5 max-w-3xl text-sm leading-6 text-slate-500">{module.description}</p>}
           </div>
-          <span aria-hidden className="animate-floaty hidden text-5xl md:block">
-            📖
-          </span>
+          {module.coverImage && !coverFailed ? (
+            <img
+              src={assetUrl(module.coverImage)}
+              alt={module.coverAlt ?? module.title}
+              onError={() => setCoverFailed(true)}
+              className="hidden h-28 w-20 shrink-0 rounded-xl border-2 border-white object-cover shadow-md md:block"
+              loading="eager"
+            />
+          ) : (
+            <span aria-hidden className="animate-floaty hidden text-5xl md:block">
+              📖
+            </span>
+          )}
         </div>
       </div>
 

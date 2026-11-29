@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import type { AdminStudentDetail } from "@/lib/types";
 import { formatDateTimeMY, formatDuration } from "@/lib/utils";
 import AdminShell from "@/components/AdminShell";
+import { courseForClass, findQuiz } from "@/content/publicCourses";
 import { Alert, Card, Loading, PageHeader, ProgressBar } from "@/components/ui";
 
 export default function AdminStudentDetailPage() {
@@ -45,7 +46,7 @@ export default function AdminStudentDetailPage() {
             <PageHeader
               kicker="PROGRESS PELAJAR"
               title={data.profile.full_name ?? "Pelajar"}
-              desc={`Kelas: ${data.profile.class_name ?? "—"} • Emel: ${data.profile.email}`}
+              desc={`Kelas: ${data.profile.class_name ?? "—"} • Kursus: ${courseForClass(data.profile.class_name).course.title} • Emel: ${data.profile.email}`}
             />
           </div>
 
@@ -54,16 +55,20 @@ export default function AdminStudentDetailPage() {
               <div>
                 <p className="text-[11px] font-bold tracking-widest text-grape">PENTAKSIRAN AKHIR</p>
                 <p className="font-display mt-1 text-xl font-extrabold text-slate-900">
-                  {data.final?.submitted_at
-                    ? `${data.final.score}/${data.final.total} • ${data.final.percentage}% • Kedudukan #${data.final.rank ?? "—"}`
-                    : data.final
-                      ? "Sedang dijawab"
-                      : "Belum mula"}
+                  {data.final?.grading_status === "PENDING"
+                    ? `Menunggu semakan guru (${data.final.pending_count ?? 0} jawapan)`
+                    : data.final?.submitted_at
+                      ? `${data.final.score}/${data.final.total} • ${data.final.percentage}% • Kedudukan #${data.final.rank ?? "—"}`
+                      : data.final
+                        ? "Sedang dijawab"
+                        : "Belum mula"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {data.final?.submitted_at
-                    ? `Masa: ${formatDuration(data.final.duration_seconds)} • ${formatDateTimeMY(data.final.submitted_at)}`
-                    : "Pelajar perlu menyelesaikan semua modul sebelum pentaksiran."}
+                  {data.final?.grading_status === "PENDING"
+                    ? `Markah objektif: ${data.final.score ?? 0}/${data.final.total ?? 0} • Dihantar ${formatDateTimeMY(data.final.submitted_at)}`
+                    : data.final?.submitted_at
+                      ? `Masa: ${formatDuration(data.final.duration_seconds)} • ${formatDateTimeMY(data.final.submitted_at)}`
+                      : "Pelajar perlu menyelesaikan semua modul sebelum pentaksiran."}
                 </p>
               </div>
               {data.certificate && (
@@ -104,10 +109,21 @@ export default function AdminStudentDetailPage() {
                 {data.attempts.map((a) => (
                   <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span className="text-slate-600">
-                      {a.quiz_id} <span className="text-xs text-slate-400">• {formatDateTimeMY(a.completed_at)}</span>
+                      {findQuiz(a.quiz_id)?.quiz.title ?? a.quiz_id}{" "}
+                      <span className="text-xs text-slate-400">• {formatDateTimeMY(a.completed_at)}</span>
                     </span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${a.passed ? "bg-mint-light text-mint-dark" : "bg-coral-light text-coral-dark"}`}>
-                      {a.percentage}% {a.passed ? "✓" : "✗"}
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                        a.grading_status === "PENDING"
+                          ? "bg-sun-light text-sand-dark"
+                          : a.passed
+                            ? "bg-mint-light text-mint-dark"
+                            : "bg-coral-light text-coral-dark"
+                      }`}
+                    >
+                      {a.grading_status === "PENDING"
+                        ? "⏳ Menunggu semakan"
+                        : `${a.percentage}% ${a.passed ? "✓" : "✗"}`}
                     </span>
                   </li>
                 ))}

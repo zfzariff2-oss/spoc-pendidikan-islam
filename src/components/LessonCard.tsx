@@ -1,9 +1,35 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { LessonProgress } from "@/lib/types";
 import { areSlidesCompleted } from "@/lib/courseProgress";
+import { assetUrl } from "@/lib/asset";
 import { Card, ProgressBar } from "./ui";
 import { cn } from "@/lib/utils";
 import { playClick } from "@/lib/sfx";
+
+function CoverThumb({ src, alt }: { src?: string; alt?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!src) return null;
+  if (failed) {
+    return (
+      <span
+        aria-hidden
+        className="hidden h-24 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-white bg-gradient-to-br from-forest to-forest-light text-2xl text-white shadow-sm sm:flex"
+      >
+        📖
+      </span>
+    );
+  }
+  return (
+    <img
+      src={assetUrl(src)}
+      alt={alt ?? ""}
+      onError={() => setFailed(true)}
+      className="hidden h-24 w-16 shrink-0 rounded-xl border-2 border-white object-cover shadow-sm sm:block"
+      loading="lazy"
+    />
+  );
+}
 
 const TONES = [
   { chip: "bg-forest/10 text-forest", btn: "bg-gradient-to-r from-forest to-forest-light shadow-forest/25", emoji: "📗", ring: "group-hover:ring-forest/20" },
@@ -20,12 +46,16 @@ export default function LessonCard({
   quizHref,
   unlocked = true,
   lockedBy,
+  coverImage,
+  coverAlt,
 }: {
   lesson: LessonProgress;
   href: string;
   quizHref?: string;
   unlocked?: boolean;
   lockedBy?: string;
+  coverImage?: string;
+  coverAlt?: string;
 }) {
   const done = lesson.completed;
   const slidesDone = areSlidesCompleted(lesson);
@@ -80,7 +110,12 @@ export default function LessonCard({
             {done ? "✓ SELESAI" : `${lesson.percentage}%`}
           </span>
         </div>
-        <h2 className="font-display mt-3 max-w-[92%] text-2xl font-extrabold leading-snug text-slate-900">{lesson.title}</h2>
+        <div className="mt-3 flex items-start gap-3">
+          <h2 className="font-display min-w-0 flex-1 text-2xl font-extrabold leading-snug text-slate-900">
+            {lesson.title}
+          </h2>
+          <CoverThumb src={coverImage} alt={coverAlt ?? lesson.title} />
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             📖 Slaid {lesson.slides_viewed}/{lesson.total_slides}

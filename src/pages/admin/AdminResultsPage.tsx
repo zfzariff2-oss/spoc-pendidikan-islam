@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { MODULES } from "@/content/publicCourse";
+import { findQuiz } from "@/content/publicCourses";
 import type { AdminAttempts, AdminFinalAttempt } from "@/lib/types";
 import { cn, formatDateTimeMY, formatDuration } from "@/lib/utils";
 import AdminShell from "@/components/AdminShell";
 import { Alert, Card, EmptyState, Loading, PageHeader } from "@/components/ui";
 
 function quizTitle(quizId: string): string {
-  return MODULES.find((m) => m.quiz.id === quizId)?.quiz.title ?? quizId;
+  return findQuiz(quizId)?.quiz.title ?? quizId;
 }
 
 export default function AdminResultsPage() {
@@ -31,14 +31,25 @@ export default function AdminResultsPage() {
   }, []);
 
   const rankedFinal = useMemo(() => {
-    const list = [...(data?.final_attempts ?? [])];
-    list.sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.duration_seconds - b.duration_seconds ||
-        new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime(),
-    );
-    return list.map((a, i) => ({ ...a, rank: i + 1 })) as (AdminFinalAttempt & { rank: number })[];
+    const groups = new Map<string, AdminFinalAttempt[]>();
+    for (const attempt of data?.final_attempts ?? []) {
+      const key = attempt.course_title ?? attempt.course_id ?? "Lain-lain";
+      const list = groups.get(key) ?? [];
+      list.push(attempt);
+      groups.set(key, list);
+    }
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .flatMap(([, list]) =>
+        [...list]
+          .sort(
+            (a, b) =>
+              b.score - a.score ||
+              a.duration_seconds - b.duration_seconds ||
+              new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime(),
+          )
+          .map((attempt, index) => ({ ...attempt, rank: index + 1 })),
+      ) as (AdminFinalAttempt & { rank: number })[];
   }, [data]);
 
   return (
@@ -68,9 +79,11 @@ export default function AdminResultsPage() {
                       <th className="px-3 py-2 text-center font-bold">Rank</th>
                       <th className="px-3 py-2 text-left font-bold">Nama</th>
                       <th className="px-3 py-2 text-left font-bold">Kelas</th>
-                      <th className="px-3 py-2 text-center font-bold">Betul</th>
+                      <th className="px-3 py-2 text-left font-bold">Kursus</th>
+                      <th className="px-3 py-2 text-center font-bold">Markah</th>
                       <th className="px-3 py-2 text-center font-bold">%</th>
                       <th className="px-3 py-2 text-center font-bold">Masa</th>
+                      <th className="px-3 py-2 text-center font-bold">Semakan</th>
                       <th className="px-3 py-2 text-center font-bold">Sijil</th>
                       <th className="px-3 py-2 text-center font-bold">Tarikh</th>
                     </tr>
@@ -81,9 +94,21 @@ export default function AdminResultsPage() {
                         <td className="px-3 py-2 text-center font-bold">#{a.rank}</td>
                         <td className="px-3 py-2 font-semibold text-slate-800">{a.student_name ?? "—"}</td>
                         <td className="px-3 py-2 text-slate-500">{a.class_name ?? "—"}</td>
+                        <td className="px-3 py-2 text-xs text-slate-500">{a.course_title ?? "—"}</td>
                         <td className="px-3 py-2 text-center text-forest">{a.score}/{a.total}</td>
                         <td className="px-3 py-2 text-center">{a.percentage}%</td>
                         <td className="px-3 py-2 text-center font-mono text-xs">{formatDuration(a.duration_seconds)}</td>
+                        <td className="px-3 py-2 text-center">
+                          {a.grading_status === "PENDING" ? (
+                            <span className="rounded-full bg-sun-light px-2 py-0.5 text-[10px] font-bold text-sand-dark">
+                              ⏳ {a.pending_count ?? 0}
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-mint-light px-2 py-0.5 text-[10px] font-bold text-mint-dark">
+                              ✓ Selesai
+                            </span>
+                          )}
+                        </td>
                         <td className="px-3 py-2 text-center font-mono text-[10px] text-slate-500">{a.certificate_number ?? "—"}</td>
                         <td className="px-3 py-2 text-center text-xs text-slate-400">{formatDateTimeMY(a.submitted_at)}</td>
                       </tr>
@@ -105,6 +130,7 @@ export default function AdminResultsPage() {
                     <tr>
                       <th className="px-3 py-2 text-left font-bold">Nama</th>
                       <th className="px-3 py-2 text-left font-bold">Kelas</th>
+                      <th className="px-3 py-2 text-left font-bold">Kursus</th>
                       <th className="px-3 py-2 text-left font-bold">Kuiz</th>
                       <th className="px-3 py-2 text-center font-bold">Markah</th>
                       <th className="px-3 py-2 text-center font-bold">Status</th>
@@ -116,14 +142,21 @@ export default function AdminResultsPage() {
                       <tr key={a.id} className="even:bg-slate-50/70">
                         <td className="px-3 py-2 font-semibold text-slate-800">{a.student_name ?? "—"}</td>
                         <td className="px-3 py-2 text-slate-500">{a.class_name ?? "—"}</td>
+                        <td className="px-3 py-2 text-xs text-slate-500">{a.course_title ?? "—"}</td>
                         <td className="px-3 py-2 text-xs text-slate-600">{quizTitle(a.quiz_id)}</td>
                         <td className="px-3 py-2 text-center font-bold">
                           {a.score}/{a.total} <span className="text-xs font-normal text-slate-400">({a.percentage}%)</span>
                         </td>
                         <td className="px-3 py-2 text-center">
-                          <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", a.passed ? "bg-mint-light text-mint-dark" : "bg-coral-light text-coral-dark")}>
-                            {a.passed ? "LULUS" : "GAGAL"}
-                          </span>
+                          {a.grading_status === "PENDING" ? (
+                            <span className="rounded-full bg-sun-light px-2 py-0.5 text-[10px] font-bold text-sand-dark">
+                              ⏳ {a.pending_count ?? 0}
+                            </span>
+                          ) : (
+                            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", a.passed ? "bg-mint-light text-mint-dark" : "bg-coral-light text-coral-dark")}>
+                              {a.passed ? "LULUS" : "GAGAL"}
+                            </span>
+                          )}
                         </td>
                         <td className="px-3 py-2 text-center text-xs text-slate-400">{formatDateTimeMY(a.completed_at)}</td>
                       </tr>

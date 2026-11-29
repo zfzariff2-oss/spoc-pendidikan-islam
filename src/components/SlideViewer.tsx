@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { Module, Slide } from "@/content/publicCourse";
+import type { Module, Slide } from "@/content/publicTypes";
 import { cn } from "@/lib/utils";
 import { Alert, ProgressBar } from "./ui";
+import VisualCard from "./VisualCard";
+import type { VisualCardData } from "@/content/ketaatanMalaikat";
 import { playClick, playSuccess } from "@/lib/sfx";
 import { cardAudioUrl, playAudioOrSpeak, playCardSequence, slideTitleAudioUrl, stopAllAudio } from "@/lib/tts";
 import {
@@ -292,7 +294,10 @@ function LessonSlide({
       setIntroActive(false);
       const items = slide.body.slice(start).map((text, offset) => ({
         url: cardAudioUrl(slide.id, start + offset),
-        text: narrationForCard(text, start + offset, variant),
+        text:
+          start === 0 && offset === 0 && slide.narration
+            ? slide.narration
+            : narrationForCard(text, start + offset, variant),
       }));
       playCardSequence(items, {
         onStart: (i) => setCurrentIndex(start + i),
@@ -324,7 +329,11 @@ function LessonSlide({
 
   function replay(index: number) {
     playClick();
-    playAudioOrSpeak(cardAudioUrl(slide.id, index), narrationForCard(slide.body[index], index, variant));
+    const text =
+      index === 0 && slide.narration
+        ? slide.narration
+        : narrationForCard(slide.body[index], index, variant);
+    playAudioOrSpeak(cardAudioUrl(slide.id, index), text);
   }
 
   function stateFor(index: number): CardState {
@@ -578,6 +587,127 @@ function LessonSlide({
           readyLabel={readyLabel}
           onReplay={replay}
         />
+      </div>
+    );
+  }
+
+  if (slide.image) {
+    const visualState: CardState =
+      slide.body.length === 0 ? "completed" : stateFor(0);
+    const visualCard: VisualCardData = {
+      id: slide.id,
+      title: slide.title,
+      sentence: slide.body[0] ?? slide.title,
+      image: slide.image,
+      imageAlt: slide.imageAlt ?? slide.title,
+      kind:
+        slide.type === "QUOTE"
+          ? "QUOTE"
+          : slide.type === "SUMMARY"
+            ? "SUMMARY"
+            : slide.type === "ACTIVITY"
+              ? "ACTIVITY"
+              : "TEXT",
+      source: slide.sourcePage,
+      arabic: slide.arabic,
+      transcript: slide.narration ?? slide.body.join(" "),
+    };
+
+    return (
+      <div className="animate-fade-up">
+        <div className="mx-auto w-full max-w-xl">
+          <div className="mb-3 flex items-center justify-between gap-2 px-1">
+            <span className="rounded-full bg-forest/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-forest">
+              {meta.icon} Kad visual
+            </span>
+            {visualState === "ready" && (
+              <span className="text-[11px] font-semibold text-slate-400">
+                Tekan imej untuk mendengar
+              </span>
+            )}
+          </div>
+
+          <VisualCard
+            card={visualCard}
+            priority
+            active={visualState === "playing"}
+            onActivate={visualState === "ready" ? startSequence : undefined}
+          />
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            {visualState === "ready" && (
+              <button
+                type="button"
+                onClick={startSequence}
+                className="transition-soft inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-forest to-forest-light px-6 py-3 text-sm font-bold text-white shadow-lg shadow-forest/25 hover:-translate-y-0.5"
+              >
+                ▶ {readyLabel}
+              </button>
+            )}
+            {visualState === "playing" && (
+              <>
+                <span className="inline-flex items-center gap-2 rounded-full bg-grape/10 px-4 py-2 text-xs font-bold text-grape">
+                  <Equalizer /> Sedang dimainkan…
+                </span>
+                <button
+                  type="button"
+                  onClick={pauseSequence}
+                  className="transition-soft rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:border-forest/30 hover:text-forest"
+                >
+                  ⏸ Hentikan
+                </button>
+              </>
+            )}
+            {visualState === "completed" && slide.body.length > 0 && (
+              <>
+                <span className="inline-flex items-center gap-1 rounded-full bg-mint-light px-4 py-2 text-xs font-bold text-mint-dark">
+                  ✓ Selesai
+                </span>
+                <button
+                  type="button"
+                  onClick={() => replay(0)}
+                  className="transition-soft rounded-full border border-forest/20 bg-white px-4 py-2 text-xs font-bold text-forest hover:bg-forest hover:text-white"
+                >
+                  🔊 Dengar Semula
+                </button>
+              </>
+            )}
+          </div>
+
+          {error && (
+            <div className="mt-4">
+              <Alert>{error}</Alert>
+            </div>
+          )}
+
+          <details className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+            <summary className="cursor-pointer text-xs font-bold text-slate-600">
+              📝 Transkrip &amp; teks penuh
+            </summary>
+            <div className="mt-2 space-y-2">
+              {slide.narration ? (
+                <p className="whitespace-pre-wrap text-xs leading-6 text-slate-500">
+                  {slide.narration}
+                </p>
+              ) : (
+                slide.body.map((text, i) => (
+                  <p key={i} className="text-xs leading-6 text-slate-500">
+                    {text}
+                  </p>
+                ))
+              )}
+              {slide.arabic && (
+                <p
+                  className="arabic-text text-right text-lg leading-9 text-slate-800"
+                  lang="ar"
+                  dir="rtl"
+                >
+                  {slide.arabic}
+                </p>
+              )}
+            </div>
+          </details>
+        </div>
       </div>
     );
   }

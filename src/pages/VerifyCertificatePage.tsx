@@ -14,6 +14,8 @@ interface VerifyResult {
   score?: number;
   total?: number;
   duration_seconds?: number;
+  course_title?: string;
+  course_subtitle?: string;
 }
 
 export default function VerifyCertificatePage() {
@@ -76,7 +78,7 @@ export default function VerifyCertificatePage() {
             <dl className="mt-5 grid gap-4 text-sm md:grid-cols-2">
               <div className="rounded-2xl bg-slate-50 p-4">
                 <dt className="text-[11px] font-bold tracking-widest text-slate-400">KURSUS</dt>
-                <dd className="mt-1 font-semibold text-slate-800">{COURSE_TITLE}</dd>
+                <dd className="mt-1 font-semibold text-slate-800">{result.course_title ?? COURSE_TITLE}</dd>
               </div>
               {result.class_name && (
                 <div className="rounded-2xl bg-slate-50 p-4">

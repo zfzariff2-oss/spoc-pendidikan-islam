@@ -1,13 +1,16 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import { upperName } from "./utils";
+import { formatDateMY, upperName } from "./utils";
 import { assetUrl } from "./asset";
 import {
   CERT_HEIGHT,
   CERT_LAYOUT,
+  CERT_LAYOUT_T2,
   CERT_WIDTH,
   certificateClassText,
+  certificateClassValue,
   certificateNumberText,
   certificateSentence,
+  type CertificateMode,
 } from "./certificateLayout";
 
 export interface CertificatePdfInput {
@@ -16,11 +19,14 @@ export interface CertificatePdfInput {
   certificateNumber: string;
   issuedAt: string;
   courseTitle: string;
+  templateImage?: string;
+  mode?: CertificateMode;
 }
 
 const PAGE_WIDTH = 842;
 const PAGE_HEIGHT = 595;
 const X_SCALE = PAGE_WIDTH / CERT_WIDTH;
+const Y_SCALE = PAGE_HEIGHT / CERT_HEIGHT;
 
 const navy = rgb(4 / 255, 22 / 255, 61 / 255);
 const sentenceColor = rgb(6 / 255, 9 / 255, 33 / 255);
@@ -81,6 +87,23 @@ function drawCentered(
   page.drawText(text, { x, y, size, font, color });
 }
 
+/** Teks berpusat pada koordinat x tertentu (unit imej 1536 x 1024). */
+function drawAt(
+  page: PDFPage,
+  text: string,
+  font: PDFFont,
+  size: number,
+  imageX: number,
+  imageBaseline: number,
+  color: ReturnType<typeof rgb>,
+) {
+  if (!text) return;
+  const centerX = (imageX / CERT_WIDTH) * PAGE_WIDTH;
+  const textWidth = font.widthOfTextAtSize(text, size);
+  const y = imageYToPdf(imageBaseline);
+  page.drawText(text, { x: centerX - textWidth / 2, y, size, font, color });
+}
+
 function drawCenteredSegments(
   page: PDFPage,
   segments: TextSegment[],
@@ -116,6 +139,16 @@ function drawCenteredSegments(
   }
 }
 
+async function loadTemplate(doc: PDFDocument, templateImage: string) {
+  const requested = templateImage || "sijil-template.png";
+  let response = await fetch(assetUrl(requested));
+  if (!response.ok && requested !== "sijil-template.png") {
+    response = await fetch(assetUrl("sijil-template.png"));
+  }
+  if (!response.ok) throw new Error("Templat sijil tidak dapat dimuatkan.");
+  return doc.embedPng(await response.arrayBuffer());
+}
+
 export async function buildCertificatePdf(input: CertificatePdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]); // A4 landskap
@@ -124,14 +157,83 @@ export async function buildCertificatePdf(input: CertificatePdfInput): Promise<U
   const serifBoldItalic = await doc.embedFont(StandardFonts.TimesRomanBoldItalic);
   const sansBold = await doc.embedFont(StandardFonts.HelveticaBold);
 
-  const templateResponse = await fetch(assetUrl("sijil-template.png"));
-  if (!templateResponse.ok) throw new Error("Templat sijil tidak dapat dimuatkan.");
-  const template = await doc.embedPng(await templateResponse.arrayBuffer());
-
-  // Latar templat penuh (diregangkan sedikit mengikut nisbah A4 landskap).
+  const template = await loadTemplate(doc, input.templateImage ?? "sijil-template.png");
   page.drawImage(template, { x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT });
 
+  const mode = input.mode ?? "FULL";
   const displayName = upperName(input.studentName) || "PELAJAR";
+
+  if (mode === "FIELDS") {
+    const nameSizePt = fitFontSize(
+      serifBold,
+      displayName,
+      CERT_LAYOUT_T2.name.size * X_SCALE,
+      CERT_LAYOUT_T2.name.maxWidth * X_SCALE,
+    );
+    drawAt(
+      page,
+      displayName,
+      serifBold,
+      nameSizePt,
+      CERT_LAYOUT_T2.name.x,
+      CERT_LAYOUT_T2.name.baseline,
+      navy,
+    );
+
+    const classText = certificateClassValue(input.className);
+    const classSizePt = fitFontSize(
+      serifBold,
+      classText,
+      CERT_LAYOUT_T2.className.size * X_SCALE,
+      CERT_LAYOUT_T2.className.maxWidth * X_SCALE,
+    );
+    drawAt(
+      page,
+      classText,
+      serifBold,
+      classSizePt,
+      CERT_LAYOUT_T2.className.x,
+      CERT_LAYOUT_T2.className.baseline,
+      navy,
+    );
+
+    const dateText = formatDateMY(input.issuedAt);
+    const dateSizePt = fitFontSize(
+      serifItalic,
+      dateText,
+      CERT_LAYOUT_T2.date.size * X_SCALE,
+      CERT_LAYOUT_T2.date.maxWidth * X_SCALE,
+    );
+    drawAt(
+      page,
+      dateText,
+      serifItalic,
+      dateSizePt,
+      CERT_LAYOUT_T2.date.x,
+      CERT_LAYOUT_T2.date.baseline,
+      navy,
+    );
+
+    const numberText = input.certificateNumber;
+    const numberSizePt = fitFontSize(
+      sansBold,
+      numberText,
+      CERT_LAYOUT_T2.certificateNumber.size * X_SCALE,
+      CERT_LAYOUT_T2.certificateNumber.maxWidth * X_SCALE,
+    );
+    drawAt(
+      page,
+      numberText,
+      sansBold,
+      numberSizePt,
+      CERT_LAYOUT_T2.certificateNumber.x,
+      CERT_LAYOUT_T2.certificateNumber.baseline,
+      white,
+    );
+
+    return doc.save();
+  }
+
   const nameSizePt = fitFontSize(
     serifBold,
     displayName,
@@ -222,13 +324,17 @@ export async function buildCertificatePdf(input: CertificatePdfInput): Promise<U
 
 export async function downloadCertificatePdf(input: CertificatePdfInput): Promise<void> {
   const bytes = await buildCertificatePdf(input);
-  const blob = new Blob([bytes.slice()], { type: "application/pdf" });
+  const data = bytes.buffer.slice(
+    bytes.byteOffset,
+    bytes.byteOffset + bytes.byteLength,
+  ) as ArrayBuffer;
+  const blob = new Blob([data], { type: "application/pdf" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Sijil-${input.certificateNumber}.pdf`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Sijil-${input.studentName.replace(/\s+/g, "-")}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }

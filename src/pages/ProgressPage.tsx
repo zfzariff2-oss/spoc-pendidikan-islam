@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { getModule } from "@/content/publicCourse";
+import { moduleById } from "@/content/publicCourses";
 import { areSlidesCompleted, isLessonUnlocked } from "@/lib/courseProgress";
 import { supabase } from "@/lib/supabase";
 import { cn, formatDateTimeMY, formatDuration } from "@/lib/utils";
@@ -66,16 +66,23 @@ export default function ProgressPage() {
                 <p className="text-[11px] font-bold tracking-widest text-grape">PENTAKSIRAN AKHIR</p>
                 <p className="font-display mt-1 text-xl font-extrabold text-slate-900">
                   {data.final.status === "SUBMITTED"
-                    ? `Selesai — ${data.final.score}/${data.final.total} betul`
-                    : data.final.status === "IN_PROGRESS"
-                      ? "Sedang dijawab"
-                      : data.final.status === "READY"
-                        ? "Sedia untuk dijawab"
-                        : "Belum dibuka"}
+                    ? `Selesai — ${data.final.score}/${data.final.total} markah`
+                    : data.final.status === "PENDING_GRADING"
+                      ? `Menunggu semakan guru${data.final.pending_count ? ` (${data.final.pending_count} jawapan)` : ""}`
+                      : data.final.status === "IN_PROGRESS"
+                        ? "Sedang dijawab"
+                        : data.final.status === "READY"
+                          ? "Sedia untuk dijawab"
+                          : "Belum dibuka"}
                 </p>
                 {data.final.status === "SUBMITTED" && (
                   <p className="mt-1 text-xs text-slate-500">
                     Masa: {formatDuration(data.final.duration_seconds)} • Kedudukan: #{data.final.rank ?? "—"}
+                  </p>
+                )}
+                {data.final.status === "PENDING_GRADING" && (
+                  <p className="mt-1 text-xs text-slate-500">
+                    Markah objektif: {data.final.score ?? 0}/{data.final.total ?? 0} • Sijil selepas semakan
                   </p>
                 )}
               </div>
@@ -83,7 +90,12 @@ export default function ProgressPage() {
                 to="/pentaksiran"
                 className="transition-soft inline-flex items-center rounded-full bg-forest/10 px-4 py-2 text-sm font-bold text-forest hover:bg-forest hover:text-white"
               >
-                {data.final.status === "SUBMITTED" ? "Lihat keputusan" : "Pergi ke pentaksiran"} →
+                {data.final.status === "SUBMITTED"
+                  ? "Lihat keputusan"
+                  : data.final.status === "PENDING_GRADING"
+                    ? "Lihat status"
+                    : "Pergi ke pentaksiran"}{" "}
+                →
               </Link>
             </div>
           </Card>
@@ -97,7 +109,7 @@ export default function ProgressPage() {
               {data.lessons.map((lesson, index) => {
                 const unlocked = isLessonUnlocked(data.lessons, index);
                 const notesDone = areSlidesCompleted(lesson);
-                const contentModule = getModule(lesson.lesson_id);
+                const contentModule = moduleById(lesson.lesson_id);
                 const lessonHref =
                   notesDone && !lesson.quiz_passed && contentModule
                     ? `/kuiz/${contentModule.quiz.id}`

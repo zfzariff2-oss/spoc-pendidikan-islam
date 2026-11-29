@@ -5,6 +5,8 @@ export interface Profile {
   email: string;
   full_name: string | null;
   class_name: string | null;
+  /** Kursus yang ditentukan oleh awalan kelas (1 = T1, 2 = T2). */
+  course_id?: string | null;
   role: Role;
   profile_completed: boolean;
   created_at: string;
@@ -44,10 +46,13 @@ export interface CertificateInfo {
   score: number | null;
   total: number | null;
   duration_seconds: number | null;
+  course_id?: string | null;
+  course_title?: string | null;
+  course_subtitle?: string | null;
 }
 
 export interface FinalState {
-  status: "LOCKED" | "READY" | "IN_PROGRESS" | "SUBMITTED";
+  status: "LOCKED" | "READY" | "IN_PROGRESS" | "PENDING_GRADING" | "SUBMITTED";
   attempt_id?: string;
   started_at?: string;
   submitted_at?: string;
@@ -57,11 +62,22 @@ export interface FinalState {
   percentage?: number;
   certificate_number?: string;
   rank?: number;
+  pending_count?: number;
+  grading_status?: "AUTO" | "PENDING" | "GRADED";
   locked_reason?: string;
+}
+
+export interface DashboardCourse {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  class_prefix: string;
 }
 
 export interface DashboardData {
   profile: Profile;
+  course: DashboardCourse;
   lessons: LessonProgress[];
   completed_lessons: number;
   total_lessons: number;
@@ -72,10 +88,17 @@ export interface DashboardData {
 
 export interface ReviewItem {
   question_id: string;
-  correct_answer: "A" | "B" | "C" | "D";
-  explanation: string;
+  question_type?: string;
+  correct_answer?: string | null;
+  correct_pairs?: Record<string, string> | null;
+  explanation?: string;
   is_correct: boolean;
   given: string;
+  given_pairs?: Record<string, string> | null;
+  awarded_points?: number;
+  points?: number;
+  pending?: boolean;
+  feedback?: string;
 }
 
 export interface QuizSubmitResult {
@@ -86,6 +109,8 @@ export interface QuizSubmitResult {
   passing_score: number;
   review: ReviewItem[];
   lesson_completed: boolean;
+  grading_status?: "AUTO" | "PENDING" | "GRADED";
+  pending_count?: number;
 }
 
 export interface FinalSubmitResult {
@@ -93,9 +118,11 @@ export interface FinalSubmitResult {
   total: number;
   percentage: number;
   duration_seconds: number;
-  certificate_number: string;
-  rank: number;
+  certificate_number: string | null;
+  rank: number | null;
   review: ReviewItem[];
+  grading_status?: "AUTO" | "PENDING" | "GRADED";
+  pending_count?: number;
 }
 
 export interface LeaderboardEntry {
@@ -108,6 +135,8 @@ export interface LeaderboardEntry {
   percentage: number;
   duration_seconds: number;
   submitted_at: string;
+  course_id?: string;
+  course_title?: string;
   is_me?: boolean;
 }
 
@@ -121,6 +150,8 @@ export interface AdminStudent {
   email: string;
   full_name: string | null;
   class_name: string | null;
+  course_id?: string;
+  course_title?: string;
   profile_completed: boolean;
   created_at: string;
   completed_lessons: number;
@@ -129,6 +160,7 @@ export interface AdminStudent {
   final_total: number | null;
   final_duration: number | null;
   final_submitted_at: string | null;
+  final_grading_status?: "AUTO" | "PENDING" | "GRADED" | null;
   certificate_number: string | null;
 }
 
@@ -138,6 +170,15 @@ export interface AdminStats {
   final_submitted: number;
   certificates: number;
   average_progress: number;
+  modules?: number;
+  courses?: number;
+  pending_grading?: number;
+  by_course?: {
+    course_id: string;
+    course_title: string;
+    students: number;
+    certificates: number;
+  }[];
 }
 
 export interface AdminLessonRow {
@@ -157,6 +198,7 @@ export interface AdminStudentDetail {
     email: string;
     full_name: string | null;
     class_name: string | null;
+    course_id?: string;
     profile_completed: boolean;
     created_at: string;
   };
@@ -171,6 +213,8 @@ export interface AdminStudentDetail {
     percentage: number | null;
     certificate_number: string | null;
     rank: number | null;
+    grading_status?: "AUTO" | "PENDING" | "GRADED" | null;
+    pending_count?: number;
   } | null;
   certificate: CertificateInfo | null;
 }
@@ -181,12 +225,16 @@ export interface AdminModuleAttempt {
   student_name: string | null;
   class_name: string | null;
   email?: string;
+  course_id?: string;
+  course_title?: string;
   quiz_id: string;
   quiz_title?: string;
   score: number;
   total: number;
   percentage: number;
   passed: boolean;
+  grading_status?: "AUTO" | "PENDING" | "GRADED";
+  pending_count?: number;
   completed_at: string;
 }
 
@@ -196,11 +244,15 @@ export interface AdminFinalAttempt {
   student_name: string | null;
   class_name: string | null;
   email?: string;
+  course_id?: string;
+  course_title?: string;
   score: number;
   total: number;
   percentage: number;
   duration_seconds: number;
   certificate_number: string | null;
+  grading_status?: "AUTO" | "PENDING" | "GRADED";
+  pending_count?: number;
   submitted_at: string;
 }
 
@@ -219,6 +271,8 @@ export interface AdminCertificateRow {
   score: number | null;
   total: number | null;
   duration_seconds: number | null;
+  course_id?: string;
+  course_title?: string;
 }
 
 export interface QuizAttemptRow {
@@ -229,4 +283,45 @@ export interface QuizAttemptRow {
   percentage: number;
   passed: boolean;
   completed_at: string;
+  grading_status?: "AUTO" | "PENDING" | "GRADED";
+  pending_count?: number;
+}
+
+export interface PendingGradingItem {
+  attempt_type: "QUIZ" | "FINAL";
+  attempt_id: string;
+  student_id: string;
+  student_name: string | null;
+  class_name: string | null;
+  course_id: string;
+  course_title: string;
+  quiz_id: string;
+  quiz_title: string;
+  submitted_at: string;
+  score: number;
+  total: number;
+  percentage: number;
+  pending_count: number;
+}
+
+export interface PendingGradingData {
+  module_attempts: PendingGradingItem[];
+  final_attempts: PendingGradingItem[];
+}
+
+export interface GradingQuestion {
+  question_id: string;
+  question: string;
+  type: string;
+  max_points: number;
+  answer: string;
+  rubric: string[] | null;
+  model_answer: string | null;
+  awarded_points: number | null;
+  feedback: string;
+  graded: boolean;
+}
+
+export interface GradingAttemptDetail extends PendingGradingItem {
+  questions: GradingQuestion[];
 }

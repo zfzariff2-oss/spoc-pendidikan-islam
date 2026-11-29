@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOOC Solat Mercu Kejayaan — RPC & logik server
+-- SPOC Solat Mercu Kejayaan — RPC & logik server
 -- Jalankan selepas 001_schema.sql.
 -- ============================================================================
 

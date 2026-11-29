@@ -1,17 +1,18 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { getModule } from "@/content/publicCourse";
+import { moduleById, courseForClass, getCourseById } from "@/content/publicCourses";
 import { areSlidesCompleted, isLessonUnlocked } from "@/lib/courseProgress";
+import { totalSubQuestions } from "@/lib/quizAnswer";
 import SiteShell, { STUDENT_NAV } from "@/components/SiteShell";
 import LessonCard from "@/components/LessonCard";
 import { Alert, Loading, ProgressBar, Stat } from "@/components/ui";
 import { formatDuration } from "@/lib/utils";
 
 const QUICK_MENU = [
-  { href: "/pelajaran", label: "Pelajaran", desc: "7 modul slaid", icon: "📚", tone: "from-forest/15 to-mint/15 text-forest" },
+  { href: "/pelajaran", label: "Pelajaran", desc: "Modul slaid", icon: "📚", tone: "from-forest/15 to-mint/15 text-forest" },
   { href: "/kemajuan", label: "Kemajuan", desc: "Status & markah", icon: "📈", tone: "from-sky/15 to-forest/10 text-sky-dark" },
-  { href: "/pentaksiran", label: "Pentaksiran", desc: "20 soalan akhir", icon: "📝", tone: "from-grape/15 to-sky/10 text-grape" },
+  { href: "/pentaksiran", label: "Pentaksiran", desc: "Item akhir", icon: "📝", tone: "from-grape/15 to-sky/10 text-grape" },
   { href: "/ranking", label: "Ranking", desc: "Top 20 & anda", icon: "🏅", tone: "from-sun/20 to-coral/10 text-sun-dark" },
   { href: "/sijil", label: "Sijil", desc: "Pencapaian anda", icon: "🏆", tone: "from-coral/15 to-grape/10 text-coral-dark" },
   { href: "/profil", label: "Profil", desc: "Nama & kelas", icon: "👤", tone: "from-mint/15 to-sky/10 text-mint-dark" },
@@ -42,11 +43,15 @@ export default function DashboardPage() {
   const allComplete = data.total_lessons > 0 && data.completed_lessons === data.total_lessons;
   const finalStatus = data.final.status;
   const quizPassed = lessons.filter((l) => l.quiz_passed).length;
+  const courseFinal =
+    getCourseById(data.course?.id)?.finalQuiz ??
+    courseForClass(data.profile.class_name).finalQuiz;
+  const finalItems = totalSubQuestions(courseFinal.questions);
 
   let nextHref = "/pelajaran";
   let nextLabel = "📚 Ulang Kaji";
   if (firstIncomplete) {
-    const contentModule = getModule(firstIncomplete.lesson_id);
+    const contentModule = moduleById(firstIncomplete.lesson_id);
     const notesDone = areSlidesCompleted(firstIncomplete);
     nextHref =
       notesDone && !firstIncomplete.quiz_passed && contentModule
@@ -59,6 +64,9 @@ export default function DashboardPage() {
   } else if (finalStatus === "IN_PROGRESS") {
     nextHref = "/pentaksiran";
     nextLabel = "📝 Sambung Pentaksiran";
+  } else if (finalStatus === "PENDING_GRADING") {
+    nextHref = "/pentaksiran";
+    nextLabel = "⏳ Menunggu Semakan";
   } else if (finalStatus === "SUBMITTED") {
     nextHref = "/pentaksiran";
     nextLabel = "📊 Lihat Keputusan";
@@ -66,12 +74,14 @@ export default function DashboardPage() {
 
   const finalLabel =
     finalStatus === "SUBMITTED"
-      ? `Selesai — ${data.final.score}/${data.final.total} betul`
-      : finalStatus === "IN_PROGRESS"
-        ? "Sedang dijawab"
-        : finalStatus === "READY"
-          ? "Sedia untuk dijawab"
-          : "Belum dibuka";
+      ? `Selesai — ${data.final.score}/${data.final.total} markah`
+      : finalStatus === "PENDING_GRADING"
+        ? `Menunggu semakan guru${data.final.pending_count ? ` (${data.final.pending_count} jawapan)` : ""}`
+        : finalStatus === "IN_PROGRESS"
+          ? "Sedang dijawab"
+          : finalStatus === "READY"
+            ? "Sedia untuk dijawab"
+            : "Belum dibuka";
 
   return (
     <SiteShell
@@ -104,9 +114,11 @@ export default function DashboardPage() {
                 <>
                   Anda telah melengkapkan semua modul. Seterusnya:{" "}
                   <Link to="/pentaksiran" className="font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">
-                    Pentaksiran Akhir (20 soalan)
+                    Pentaksiran Akhir ({finalItems} item)
                   </Link>
                 </>
+              ) : finalStatus === "PENDING_GRADING" ? (
+                "Pentaksiran akhir anda telah dihantar dan sedang menunggu semakan guru. Sijil akan dikeluarkan selepas semakan selesai. ⏳"
               ) : finalStatus === "SUBMITTED" ? (
                 "Anda telah melengkapkan pentaksiran akhir. Tahniah! 🎉"
               ) : (
@@ -145,19 +157,27 @@ export default function DashboardPage() {
       </section>
 
       <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3" aria-label="Menu pantas">
-        {QUICK_MENU.map((m) => (
-          <Link
-            key={m.href}
-            to={m.href}
-            className={`card-pop card-hover relative animate-fade-up overflow-hidden bg-gradient-to-br p-5 ${m.tone}`}
-          >
-            <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">
-              {m.icon}
-            </span>
-            <p className="font-display mt-3 text-lg font-extrabold text-slate-800">{m.label}</p>
-            <p className="text-xs font-medium text-slate-500">{m.desc}</p>
-          </Link>
-        ))}
+        {QUICK_MENU.map((m) => {
+          const desc =
+            m.href === "/pelajaran"
+              ? `${data.total_lessons} modul slaid`
+              : m.href === "/pentaksiran"
+                ? `${finalItems} item akhir`
+                : m.desc;
+          return (
+            <Link
+              key={m.href}
+              to={m.href}
+              className={`card-pop card-hover relative animate-fade-up overflow-hidden bg-gradient-to-br p-5 ${m.tone}`}
+            >
+              <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">
+                {m.icon}
+              </span>
+              <p className="font-display mt-3 text-lg font-extrabold text-slate-800">{m.label}</p>
+              <p className="text-xs font-medium text-slate-500">{desc}</p>
+            </Link>
+          );
+        })}
       </section>
 
       <section className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Statistik">
@@ -172,7 +192,11 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-xl shadow-sm">
-                {finalStatus === "SUBMITTED" ? "✅" : finalStatus === "IN_PROGRESS" ? "⏳" : "📝"}
+                {finalStatus === "SUBMITTED"
+                  ? "✅"
+                  : finalStatus === "PENDING_GRADING" || finalStatus === "IN_PROGRESS"
+                    ? "⏳"
+                    : "📝"}
               </span>
               <div>
                 <p className="text-[11px] font-bold tracking-widest text-grape">PENTAKSIRAN AKHIR</p>
@@ -182,13 +206,24 @@ export default function DashboardPage() {
                     Masa: {formatDuration(data.final.duration_seconds)} • Kedudukan: #{data.final.rank ?? "—"}
                   </p>
                 )}
+                {finalStatus === "PENDING_GRADING" && (
+                  <p className="text-xs text-slate-500">
+                    Markah objektif: {data.final.score ?? 0}/{data.final.total ?? 0} • Sijil selepas semakan
+                  </p>
+                )}
               </div>
             </div>
             <Link
               to="/pentaksiran"
               className="transition-soft rounded-full bg-forest px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-forest/25 hover:bg-forest-light"
             >
-              {finalStatus === "SUBMITTED" ? "Lihat keputusan" : finalStatus === "IN_PROGRESS" ? "Sambung →" : "Pergi →"}
+              {finalStatus === "SUBMITTED"
+                ? "Lihat keputusan"
+                : finalStatus === "PENDING_GRADING"
+                  ? "Lihat status"
+                  : finalStatus === "IN_PROGRESS"
+                    ? "Sambung →"
+                    : "Pergi →"}
             </Link>
           </div>
         </div>
@@ -217,7 +252,7 @@ export default function DashboardPage() {
       </div>
       <section className="mt-4 grid gap-5 md:grid-cols-2" aria-label="Senarai modul">
         {lessons.map((l, index) => {
-          const contentModule = getModule(l.lesson_id);
+          const contentModule = moduleById(l.lesson_id);
           return (
             <LessonCard
               key={l.lesson_id}
@@ -226,6 +261,8 @@ export default function DashboardPage() {
               quizHref={contentModule ? `/kuiz/${contentModule.quiz.id}` : undefined}
               unlocked={isLessonUnlocked(lessons, index)}
               lockedBy={index > 0 ? lessons[index - 1].title : undefined}
+              coverImage={contentModule?.coverImage}
+              coverAlt={contentModule?.coverAlt}
             />
           );
         })}

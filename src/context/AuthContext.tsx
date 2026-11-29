@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,email,full_name,class_name,role,profile_completed,created_at")
+      .select("id,email,full_name,class_name,course_id,role,profile_completed,created_at")
       .eq("id", userId)
       .maybeSingle();
 

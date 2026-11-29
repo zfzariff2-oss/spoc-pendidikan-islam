@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { FINAL_QUIZ, MODULES, getModuleByQuizId } from "@/content/publicCourse";
+import { courseForClass, findQuiz } from "@/content/publicCourses";
 import {
   areSlidesCompleted,
   findLessonIndex,
@@ -10,6 +10,7 @@ import {
 } from "@/lib/courseProgress";
 import { supabase } from "@/lib/supabase";
 import { formatDateTimeMY, cn } from "@/lib/utils";
+import { totalSubQuestions } from "@/lib/quizAnswer";
 import type { QuizAttemptRow } from "@/lib/types";
 import QuizRunner from "@/components/QuizRunner";
 import { Alert, Card, EmptyState, Loading } from "@/components/ui";
@@ -52,9 +53,13 @@ function QuizLockCard({
 
 export default function QuizPage() {
   const { quizId } = useParams<{ quizId: string }>();
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const { data: dashboard, loading: dashboardLoading, error: dashboardError, reload: reloadDashboard } = useDashboard();
-  const module = quizId ? getModuleByQuizId(quizId) : undefined;
+  const quizEntry = quizId ? findQuiz(quizId) : undefined;
+  const module = quizEntry?.module;
+  const studentCourse = courseForClass(profile?.class_name);
+  const courseMismatch = !!quizEntry && quizEntry.course.course.id !== studentCourse.course.id;
+  const isFinalQuiz = !!quizEntry && !quizEntry.module;
   const [attempts, setAttempts] = useState<QuizAttemptRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +69,7 @@ export default function QuizPage() {
     setLoading(true);
     const { data, error: queryError } = await supabase
       .from("quiz_attempts")
-      .select("id,quiz_id,score,total,percentage,passed,completed_at")
+      .select("id,quiz_id,score,total,percentage,passed,completed_at,grading_status")
       .eq("student_id", session.user.id)
       .eq("quiz_id", module.quiz.id)
       .order("completed_at", { ascending: false });
@@ -81,11 +86,11 @@ export default function QuizPage() {
   const lessonProgress = dashboard && lessonIndex >= 0 ? dashboard.lessons[lessonIndex] : undefined;
   const previousLesson = dashboard && lessonIndex > 0 ? dashboard.lessons[lessonIndex - 1] : undefined;
 
-  if (quizId === FINAL_QUIZ.id) {
+  if (isFinalQuiz) {
     return <Navigate to="/pentaksiran" replace />;
   }
 
-  if (!module) {
+  if (!module || courseMismatch) {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 py-10">
         <div className="card-pop p-8 text-center">
@@ -174,7 +179,8 @@ export default function QuizPage() {
   }
 
   const hasPassed = attempts.some((attempt) => attempt.passed);
-  const nextModule = MODULES.find((m) => m.order === module.order + 1);
+  const pendingAttempt = attempts.find((attempt) => attempt.grading_status === "PENDING");
+  const nextModule = quizEntry?.course.modules.find((m) => m.order === module.order + 1);
   const nextHref = nextModule ? `/pelajaran/${nextModule.id}` : "/pentaksiran";
 
   return (
@@ -194,7 +200,7 @@ export default function QuizPage() {
             </span>
             <h1 className="font-display mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">{module.quiz.title}</h1>
             <p className="mt-2 text-sm font-medium text-slate-500">
-              {module.quiz.questions.length} soalan • Markah lulus: {module.quiz.passingScore}% • Percubaan tanpa had.
+              {totalSubQuestions(module.quiz.questions)} item • Markah lulus: {module.quiz.passingScore}% • Percubaan tanpa had.
             </p>
           </div>
           <span aria-hidden className="animate-floaty hidden text-5xl md:block">✏️</span>
@@ -207,17 +213,48 @@ export default function QuizPage() {
             <Alert>{error}</Alert>
           </div>
         )}
-        <QuizRunner
-          quizId={module.quiz.id}
-          title={module.quiz.title}
-          passingScore={module.quiz.passingScore}
-          questions={module.quiz.questions}
-          nextHref={nextHref}
-          onSubmitted={() => {
-            void loadAttempts();
-            void reloadDashboard();
-          }}
-        />
+        {pendingAttempt ? (
+          <div className="card-pop animate-fade-up overflow-hidden bg-gradient-to-br from-sun-light via-white to-sky-light p-6 text-center">
+            <span aria-hidden className="animate-floaty inline-block text-5xl">⏳</span>
+            <p className="font-display mt-2 text-2xl font-extrabold text-slate-900">
+              Jawapan sedang disemak guru
+            </p>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+              Anda telah menghantar kuiz ini. Guru akan menyemak jawapan subjektif dan
+              mengemas kini markah. Anda boleh mencuba semula selepas semakan selesai.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/dashboard"
+                className="transition-soft rounded-full bg-forest px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-forest/25 hover:bg-forest-light"
+              >
+                Kembali ke dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  void loadAttempts();
+                  void reloadDashboard();
+                }}
+                className="transition-soft rounded-full border-2 border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-600 hover:border-forest/30 hover:text-forest"
+              >
+                Semak status
+              </button>
+            </div>
+          </div>
+        ) : (
+          <QuizRunner
+            quizId={module.quiz.id}
+            title={module.quiz.title}
+            passingScore={module.quiz.passingScore}
+            questions={module.quiz.questions}
+            nextHref={nextHref}
+            onSubmitted={() => {
+              void loadAttempts();
+              void reloadDashboard();
+            }}
+          />
+        )}
       </div>
 
       <Card className="mt-8">
@@ -236,10 +273,16 @@ export default function QuizPage() {
                 <span
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold",
-                    a.passed ? "bg-mint-light text-mint-dark" : "bg-coral-light text-coral-dark",
+                    a.grading_status === "PENDING"
+                      ? "bg-sun-light text-sand-dark"
+                      : a.passed
+                        ? "bg-mint-light text-mint-dark"
+                        : "bg-coral-light text-coral-dark",
                   )}
                 >
-                  {a.percentage}% {a.passed ? "✓" : "✗"}
+                  {a.grading_status === "PENDING"
+                    ? "⏳ Menunggu semakan"
+                    : `${a.percentage}% ${a.passed ? "✓" : "✗"}`}
                 </span>
               </li>
             ))}
@@ -263,6 +306,12 @@ export default function QuizPage() {
                 {nextModule ? "Modul seterusnya →" : "Pentaksiran Akhir →"}
               </Link>
             }
+          />
+        ) : pendingAttempt ? (
+          <EmptyState
+            icon="⏳"
+            title="Menunggu semakan guru"
+            desc="Modul seterusnya akan dibuka selepas guru menyemak jawapan subjektif anda. Sijil dan status lulus dikemas kini selepas semakan."
           />
         ) : (
           <EmptyState

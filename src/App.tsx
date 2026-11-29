@@ -28,6 +28,9 @@ import AdminRankingPage from "@/pages/admin/AdminRankingPage";
 import AdminCertificatesPage from "@/pages/admin/AdminCertificatesPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdminTeachersPage from "@/pages/admin/AdminTeachersPage";
+import AdminGradingPage from "@/pages/admin/AdminGradingPage";
+import VisualPreviewPage from "@/pages/VisualPreviewPage";
+import QuestionPreviewPage from "@/pages/QuestionPreviewPage";
 import { Link } from "react-router-dom";
 
 function NotFoundPage() {
@@ -67,6 +70,8 @@ export default function App() {
       />
       <Route path="/sahkan-sijil" element={<VerifySearchPage />} />
       <Route path="/sijil/:certificateNumber" element={<VerifyCertificatePage />} />
+      <Route path="/pratonton/ketaatan-malaikat" element={<VisualPreviewPage />} />
+      <Route path="/pratonton/soalan-t2" element={<QuestionPreviewPage />} />
 
       <Route
         path="/dashboard"
@@ -170,6 +175,14 @@ export default function App() {
         element={
           <RequireStaff>
             <AdminResultsPage />
+          </RequireStaff>
+        }
+      />
+      <Route
+        path="/admin/semakan"
+        element={
+          <RequireStaff>
+            <AdminGradingPage />
           </RequireStaff>
         }
       />

@@ -1,5 +1,5 @@
 /**
- * Kandungan kursus MOOC Solat Mercu Kejayaan.
+ * Kandungan kursus SPOC Solat Mercu Kejayaan.
  * Sumber: Nota dan Soalan.txt (7 modul + 20 soalan pentaksiran akhir).
  *
  * Jawapan betul TIDAK disimpan di sini untuk tujuan pemarkahan — hanya
@@ -17,16 +17,62 @@ export interface Slide {
   arabic?: string;
   sourcePage?: string;
   standard?: string;
+  /** Laluan imej kad visual (2:3). Jika ada, imej menggantikan kad teks. */
+  image?: string;
+  /** Alt text deskriptif untuk imej kad visual. */
+  imageAlt?: string;
+  /** Teks penuh untuk audio TTS dan transkrip kad visual. */
+  narration?: string;
+}
+
+export type QuestionType =
+  | "MCQ"
+  | "TRUE_FALSE"
+  | "FILL_BLANK"
+  | "MATCHING"
+  | "SUBJECTIVE";
+
+export interface MatchingItem {
+  /** Kunci unik, cth. "1" untuk Ruang A atau "A" untuk Ruang B. */
+  key: string;
+  text: string;
 }
 
 export interface Question {
   id: string;
+  /** Lalai kepada MCQ untuk kandungan lama. */
+  type?: QuestionType;
   question: string;
   optionA: string;
   optionB: string;
   optionC: string;
   optionD: string;
-  correctAnswer: "A" | "B" | "C" | "D";
+  /**
+   * MCQ: A/B/C/D.
+   * TRUE_FALSE: BETUL/SALAH.
+   * FILL_BLANK: jawapan utama (rujuk acceptedAnswers untuk variasi).
+   * MATCHING: tidak digunakan (guna correctPairs).
+   * SUBJECTIVE: tidak digunakan.
+   */
+  correctAnswer?: string;
+  /** FILL_BLANK: senarai jawapan yang diterima selepas normalisasi. */
+  acceptedAnswers?: string[];
+  /** MATCHING: pasangan betul { kunciKiri: kunciKanan }. */
+  correctPairs?: Record<string, string>;
+  /** FILL_BLANK: kotak pilihan jawapan. */
+  wordBank?: string[];
+  /** MATCHING: item Ruang A. */
+  leftItems?: MatchingItem[];
+  /** MATCHING: item Ruang B. */
+  rightItems?: MatchingItem[];
+  /** SUBJECTIVE: markah maksimum. */
+  maxPoints?: number;
+  /** Bilangan sub-soalan yang dinilai (lalai 1). Untuk padanan = bilangan pasangan. */
+  subQuestionCount?: number;
+  /** SUBJECTIVE: rubrik pemarkahan (peribadi, untuk guru). */
+  rubric?: string[];
+  /** SUBJECTIVE: contoh jawapan (peribadi, untuk guru). */
+  modelAnswer?: string;
   explanation: string;
   points?: number;
 }
@@ -47,6 +93,10 @@ export interface Module {
   estimatedMinutes: number;
   slides: Slide[];
   quiz: Quiz;
+  /** Imej kulit modul (2:3), dipaparkan di halaman pelajaran. */
+  coverImage?: string;
+  /** Alt text untuk imej kulit modul. */
+  coverAlt?: string;
 }
 
 export const COURSE = {
@@ -54,7 +104,10 @@ export const COURSE = {
   title: "Solat Mercu Kejayaan",
   subtitle: "Pendidikan Islam Tingkatan 1",
   description:
-    "Kursus MOOC interaktif tentang solat: maksud, dalil, syarat, rukun, sunat, akibat meninggalkan solat, kelebihan dari sudut sains dan khusyuk.",
+    "Kursus SPOC interaktif tentang solat: maksud, dalil, syarat, rukun, sunat, akibat meninggalkan solat, kelebihan dari sudut sains dan khusyuk.",
+  classPrefix: "1",
+  certificateTemplate: "sijil-template.png",
+  certificateMode: "FULL",
 } as const;
 
 export const MODULES: Module[] = [

@@ -1,5 +1,5 @@
 -- ============================================================================
--- MOOC Solat Mercu Kejayaan — Guru Kelas & senarai kelas tetap
+-- SPOC Solat Mercu Kejayaan — Guru Kelas & senarai kelas tetap
 -- Jalankan selepas 001_schema.sql, 002_rpc.sql dan 003_seed.sql.
 -- ============================================================================
 

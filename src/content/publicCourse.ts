@@ -1,57 +1,42 @@
 /**
  * AUTO-GENERATED oleh scripts/generate-answer-keys.mjs.
- * JANGAN edit fail ini secara manual — ubah src/content/course.ts dan jalankan
+ * JANGAN edit fail ini secara manual — ubah kandungan kursus dan jalankan
  * npm run generate:keys.
  *
- * Fail ini TIDAK mengandungi jawapan betul.
+ * Fail ini TIDAK mengandungi jawapan betul, rubrik atau model jawapan.
  */
 
-export type SlideType = "TEXT" | "QUOTE" | "SUMMARY" | "ACTIVITY";
+import type {
+  CourseInfo,
+  Module,
+  Quiz,
+  Slide,
+  Question,
+  MatchingItem,
+  QuestionType,
+  SlideType,
+} from "./publicTypes";
 
-export interface Slide {
-  id: string;
-  title: string;
-  type: SlideType;
-  body: string[];
-  arabic?: string;
-  sourcePage?: string;
-  standard?: string;
-}
-
-export interface Question {
-  id: string;
-  question: string;
-  optionA: string;
-  optionB: string;
-  optionC: string;
-  optionD: string;
-  points?: number;
-}
-
-export interface Quiz {
-  id: string;
-  title: string;
-  passingScore: number;
-  questions: Question[];
-}
-
-export interface Module {
-  id: string;
-  num: string;
-  title: string;
-  description: string;
-  order: number;
-  estimatedMinutes: number;
-  slides: Slide[];
-  quiz: Quiz;
-}
+export type {
+  CourseInfo,
+  Module,
+  Quiz,
+  Slide,
+  Question,
+  MatchingItem,
+  QuestionType,
+  SlideType,
+} from "./publicTypes";
 
 const DATA = {
   "COURSE": {
     "id": "solat-mercu-kejayaan",
     "title": "Solat Mercu Kejayaan",
     "subtitle": "Pendidikan Islam Tingkatan 1",
-    "description": "Kursus MOOC interaktif tentang solat: maksud, dalil, syarat, rukun, sunat, akibat meninggalkan solat, kelebihan dari sudut sains dan khusyuk."
+    "description": "Kursus SPOC interaktif tentang solat: maksud, dalil, syarat, rukun, sunat, akibat meninggalkan solat, kelebihan dari sudut sains dan khusyuk.",
+    "classPrefix": "1",
+    "certificateTemplate": "sijil-template.png",
+    "certificateMode": "FULL"
   },
   "MODULES": [
     {
@@ -1111,10 +1096,13 @@ const DATA = {
   }
 };
 
-export const COURSE = DATA.COURSE;
+export const COURSE = DATA.COURSE as CourseInfo;
 export const MODULES = DATA.MODULES as Module[];
 export const FINAL_QUIZ = DATA.FINAL_QUIZ as Quiz;
-export const FINAL_QUESTION_COUNT = FINAL_QUIZ.questions.length;
+export const FINAL_QUESTION_COUNT = FINAL_QUIZ.questions.reduce(
+  (sum, question) => sum + (question.subQuestionCount ?? 1),
+  0,
+);
 
 export function getModule(id: string): Module | undefined {
   return MODULES.find((m) => m.id === id);
