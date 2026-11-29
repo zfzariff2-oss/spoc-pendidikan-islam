@@ -60,7 +60,7 @@ npm run dev
 - `http://localhost:5173/pratonton/soalan-t2` — paparan 4 format soalan objektif.
 
 Selepas deploy, URL yang sama berada di bawah
-`https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/`.
+`https://zfzariff2-oss.github.io/spoc-pendidikan-islam/`.
 
 ## 4. Uji aliran pelajar T2
 

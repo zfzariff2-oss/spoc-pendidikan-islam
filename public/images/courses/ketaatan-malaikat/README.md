@@ -119,4 +119,4 @@ ChatGPT menulis ayat Arab.** Gunakan fail teks/PNG siap dalam
 3. Muat semula halaman selepas menambah fail.
 4. Uji pada lebar telefon (360 px), tablet (768 px) dan desktop (1280 px).
 5. Selepas deploy, halaman yang sama berada di
-   `https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/pratonton/ketaatan-malaikat`.
+   `https://zfzariff2-oss.github.io/spoc-pendidikan-islam/pratonton/ketaatan-malaikat`.

@@ -21,7 +21,7 @@ untuk auth/database dan **Google Sheets** untuk laporan.
 
 ## URL
 
-- GitHub Pages: `https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/`
+- GitHub Pages: `https://zfzariff2-oss.github.io/spoc-pendidikan-islam/`
 - Supabase: `https://ghrzskkcxkezczxlnugr.supabase.co`
 - Google Sheet: `1XNTSigIP-OdgvaSczIlLaFpAJUtq3gXle5OqGtgUWL4`
 
@@ -109,18 +109,17 @@ Jika fail audio tiada, frontend menggunakan Web Speech API sebagai fallback.
 1. Buka [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
    - **Authorized JavaScript origins:**
      - `http://localhost:5173`
-     - `https://zariffzainudin-netizen.github.io`
-     - `https://zfzariff2-oss.github.io` (jika portal lama masih digunakan)
+     - `https://zfzariff2-oss.github.io`
    - **Authorized redirect URIs:**
      - `https://ghrzskkcxkezczxlnugr.supabase.co/auth/v1/callback`
 2. Di Supabase Dashboard → **Authentication → Providers → Google**:
    - Enable.
    - Masukkan **Client ID** dan **Client Secret**.
 3. Di Supabase → **Authentication → URL Configuration**:
-   - Site URL: `https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam`
+   - Site URL: `https://zfzariff2-oss.github.io/spoc-pendidikan-islam`
    - Redirect URLs:
      - `http://localhost:5173/**`
-     - `https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/**`
+     - `https://zfzariff2-oss.github.io/spoc-pendidikan-islam/**`
 
 Admin: emel **`zfzariff2@gmail.com`** akan diberi peranan `ADMIN` secara automatik oleh trigger.
 Emel lain akan menjadi `STUDENT` dan perlu mengisi nama penuh + kelas.
@@ -185,12 +184,12 @@ git init
 git add .
 git commit -m "SPOC Pendidikan Islam — portal T1 & T2"
 git branch -M main
-git remote add origin https://github.com/zariffzainudin-netizen/spoc-pendidikan-islam.git
+git remote add origin https://github.com/zfzariff2-oss/spoc-pendidikan-islam.git
 git push -u origin main
 ```
 
 GitHub Actions (`.github/workflows/deploy.yml`) akan build dan deploy ke
-`https://zariffzainudin-netizen.github.io/spoc-pendidikan-islam/`.
+`https://zfzariff2-oss.github.io/spoc-pendidikan-islam/`.
 
 Jika perlu, di GitHub → **Settings → Pages** pilih source **GitHub Actions**.
 
