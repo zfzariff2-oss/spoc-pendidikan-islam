@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { courseForClass, findModule } from "@/content/publicCourses";
+import { courseForProfile, findModule } from "@/content/publicCourses";
 import { findLessonIndex, isLessonUnlocked } from "@/lib/courseProgress";
 import { assetUrl } from "@/lib/asset";
 import { supabase } from "@/lib/supabase";
@@ -19,10 +19,11 @@ export default function LessonPage() {
     error: dashboardError,
     reload: reloadDashboard,
   } = useDashboard();
-  const studentCourse = courseForClass(profile?.class_name);
+  const studentCourse = courseForProfile(profile);
+  const activeCourseId = dashboard?.course.id ?? studentCourse.course.id;
   const moduleEntry = lessonId ? findModule(lessonId) : undefined;
   const module =
-    moduleEntry && moduleEntry.course.course.id === studentCourse.course.id
+    moduleEntry && moduleEntry.course.course.id === activeCourseId
       ? moduleEntry.module
       : undefined;
   const [viewed, setViewed] = useState<string[]>([]);
@@ -82,13 +83,33 @@ export default function LessonPage() {
   const quizReady = allSlidesViewed && pendingMarks === 0;
 
   if (!module) {
+    const wrongCourse = !!moduleEntry;
     return (
       <SiteShell kicker="PEMBELAJARAN" name={profile?.full_name ?? "Pelajar"} code={profile?.class_name ?? "—"} nav={STUDENT_NAV}>
         <div className="card-pop p-8 text-center">
-          <p className="font-display text-2xl font-extrabold text-slate-900">Modul tidak dijumpai.</p>
-          <Link to="/pelajaran" className="mt-4 inline-block text-sm font-bold text-forest underline">
-            ← Kembali ke senarai modul
-          </Link>
+          <span aria-hidden className="text-4xl">{wrongCourse ? "🔒" : "🧭"}</span>
+          <p className="font-display mt-3 text-2xl font-extrabold text-slate-900">
+            {wrongCourse ? "Modul ini bukan untuk kursus semasa anda" : "Modul tidak dijumpai"}
+          </p>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
+            {wrongCourse
+              ? "Kursus ini mungkin masih dikunci atau anda perlu memilihnya terlebih dahulu di dashboard."
+              : "Pautan mungkin telah berubah atau tidak sah."}
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/dashboard"
+              className="transition-soft rounded-full bg-forest px-5 py-2.5 text-sm font-bold text-white"
+            >
+              Ke Dashboard
+            </Link>
+            <Link
+              to="/pelajaran"
+              className="transition-soft rounded-full border-2 border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-600"
+            >
+              Senarai Modul
+            </Link>
+          </div>
         </div>
       </SiteShell>
     );

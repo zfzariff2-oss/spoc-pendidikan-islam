@@ -4,10 +4,12 @@ Platform SPOC statik untuk **Pendidikan Islam Tingkatan 1 & 2**.
 Dibina dengan **Vite + React + TypeScript + Tailwind CSS**, menggunakan **Supabase**
 untuk auth/database dan **Google Sheets** untuk laporan.
 
-- **Dua kursus dalam satu portal**:
+- **Tiga kursus dalam satu portal**:
+  - **Islam Agama Fitrah** (Tingkatan 1) — 4 modul, 20 item kuiz, 20 item pentaksiran akhir.
   - **Solat Mercu Kejayaan** (Tingkatan 1) — 7 modul, 35 item kuiz, 20 item pentaksiran akhir.
   - **Ketaatan Malaikat** (Tingkatan 2) — 4 modul, 20 item kuiz (isi tempat kosong, padanan, betul/salah, MCQ), 20 item pentaksiran akhir auto-markah.
-- **Kelas menentukan kursus**: `1 ...` → Solat Mercu Kejayaan, `2 ...` → Ketaatan Malaikat.
+- **Kelas menentukan kursus pertama**: `1 ...` → Islam Agama Fitrah dahulu, kemudian Solat Mercu Kejayaan; `2 ...` → Ketaatan Malaikat.
+- **Kursus T1 berurutan tetapi pilihan**: selepas Islam Agama Fitrah selesai, Solat Mercu Kejayaan muncul sebagai pilihan. Pelajar boleh memilih untuk memulakannya atau kekal di kursus pertama.
 - **Modul berurutan** — modul seterusnya hanya terbuka selepas nota dan kuiz modul sebelumnya selesai.
 - **Satu percubaan** pentaksiran akhir.
 - **Ranking** top 20 + kedudukan sendiri, dikira mengikut kursus.
@@ -55,18 +57,24 @@ Jalankan sama ada:
   3. `supabase/migrations/004_teachers_and_classes.sql`
   4. `supabase/migrations/005_sequential_unlock.sql`
   5. `supabase/migrations/006_multi_course_and_grading.sql`
-  6. `supabase/migrations/003_seed.sql` (seed T1)
+  6. `supabase/migrations/003_seed.sql` (seed T1 — Solat)
   7. `supabase/migrations/007_t2_seed.sql` (seed T2)
   8. `supabase/migrations/008_admin_final_analysis.sql` (analisis pentaksiran)
+  9. `supabase/migrations/009_course_sequence_gate.sql` (urutan & pemilih kursus T1)
+  10. `supabase/migrations/010_islam_agama_fitrah_seed.sql` (seed Islam Agama Fitrah)
 
 Bagi pangkalan data sedia ada yang sudah mempunyai T1:
 - jalankan **`006_multi_course_and_grading.sql`** untuk multi-kursus, kelas T2,
   jenis soalan baharu dan sijil SPOC;
 - jalankan **`007_t2_seed.sql`** untuk memasukkan kursus Ketaatan Malaikat;
 - jalankan **`008_admin_final_analysis.sql`** untuk analisis jawapan, Indeks
-  Kesukaran dan Indeks Diskriminasi pada halaman **Keputusan**.
+  Kesukaran dan Indeks Diskriminasi pada halaman **Keputusan**;
+- jalankan **`009_course_sequence_gate.sql`** untuk menjadikan Islam Agama Fitrah
+  sebagai kursus pertama T1 dan membuka pemilih kursus;
+- jalankan **`010_islam_agama_fitrah_seed.sql`** untuk memasukkan kandungan
+  kursus Islam Agama Fitrah. **Jalankan 009 dahulu, kemudian 010.**
 
-`003_seed.sql` dan `007_t2_seed.sql` dijana daripada kandungan frontend. Jika kandungan berubah:
+`003_seed.sql`, `007_t2_seed.sql` dan `010_islam_agama_fitrah_seed.sql` dijana daripada kandungan frontend. Jika kandungan berubah:
 
 ```bash
 npm run generate:keys
@@ -97,9 +105,13 @@ Guna `-- --force` untuk jana semula semua fail. Key Google hanya digunakan
 semasa penjanaan dan **tidak** disimpan dalam repo/frontend. Jika key pernah
 dikongsi, hadkan penggunaannya pada Google Cloud Console dan tukar key baharu.
 Edge TTS menggunakan suara `ms-MY-YasminNeural` sahaja; Google TTS menggunakan
-`ms-MY-Wavenet-A` untuk T1, manakala T2 menggunakan suara berselang-seli
-`ms-MY-Wavenet-A/B/C/D` mengikut modul (perempuan/lelaki/perempuan/lelaki).
-Gunakan Google TTS untuk T2 jika mahu kekalkan variasi suara tersebut.
+`ms-MY-Wavenet-A` untuk Solat Mercu Kejayaan. Islam Agama Fitrah dan Ketaatan
+Malaikat menggunakan suara berselang-seli `ms-MY-Wavenet-A/B/C/D` mengikut
+modul (perempuan/lelaki/perempuan/lelaki). Jana kursus tertentu sahaja dengan:
+
+```bash
+GOOGLE_TTS_API_KEY="..." node scripts/generate-google-tts.mjs --course=iaf
+```
 
 Fail audio disimpan di:
 
@@ -202,18 +214,22 @@ Jika perlu, di GitHub → **Settings → Pages** pilih source **GitHub Actions**
 
 ```text
 src/
-  content/course.ts          # 7 modul, 35 soalan kuiz, 20 soalan akhir
+  content/course.ts          # Solat: 7 modul, 35 soalan kuiz, 20 soalan akhir
+  content/islamAgamaFitrahCourse.ts # Islam Agama Fitrah: 4 modul, 20 item kuiz, 20 item akhir
   context/AuthContext.tsx    # sesi GIS + profil + kelas guru
   components/                # UI, slaid, kuiz, pentaksiran, sijil
   pages/                     # halaman pelajar + admin + Guru Kelas
   lib/                       # Supabase, PDF sijil, TTS, kelas, utiliti
-supabase/migrations/         # skema, RPC, seed, guru & kelas (004), kunci modul (005), analisis (008)
+supabase/migrations/         # skema, RPC, seed, guru & kelas (004), kunci modul (005),
+                             # multi-kursus (006), analisis (008), urutan kursus (009)
 integrations/google-sheets/  # Apps Script webhook
 public/audio/tts/            # MP3 tajuk, kad dan soalan
 ```
 
 ## 6. Peraturan pentaksiran
 
+- **Kursus T1 berurutan**: Islam Agama Fitrah mesti selesai dahulu. Selepas sijilnya dikeluarkan, Solat Mercu Kejayaan muncul sebagai pilihan di dashboard.
+- Pelajar boleh memilih untuk memulakan Solat Mercu Kejayaan atau kekal di kursus pertama. Mereka juga boleh bertukar semula antara kursus yang tersedia.
 - Modul dibuka secara berurutan: modul seterusnya hanya terbuka selepas **semua nota** dan **kuiz modul sebelumnya lulus**.
 - Kuiz modul dikunci sehingga semua nota/slaid modul itu selesai.
 - Jika kuiz gagal, pelajar perlu mengulang kuiz; modul seterusnya kekal terkunci sehingga lulus.

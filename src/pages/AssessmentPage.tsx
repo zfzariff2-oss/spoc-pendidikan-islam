@@ -208,7 +208,7 @@ export default function AssessmentPage() {
             <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
               {isPending
                 ? "Markah objektif telah dikira. Sijil akan dikeluarkan selepas guru menyemak jawapan struktur/KBAT anda."
-                : "Sijil anda telah dikeluarkan. Teruskan usaha menjadi mukmin yang bertakwa."}
+                : "Sijil anda telah dikeluarkan. Kursus lain yang tersedia boleh dipilih di dashboard bila-bila masa."}
             </p>
             <p className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-400">Markah Anda</p>
             <p className="font-display mt-1 text-6xl font-extrabold text-forest">
@@ -247,11 +247,19 @@ export default function AssessmentPage() {
                 </Link>
               )}
               <Link
-                to={isPending ? "/dashboard" : "/ranking"}
+                to="/dashboard"
                 className="transition-soft rounded-full border-2 border-forest/20 bg-white px-6 py-2.5 text-sm font-bold text-forest hover:bg-forest hover:text-white"
               >
-                {isPending ? "Kembali ke dashboard" : "🏅 Lihat Ranking"}
+                🏠 Dashboard — Pilih Kursus
               </Link>
+              {!isPending && (
+                <Link
+                  to="/ranking"
+                  className="transition-soft rounded-full border-2 border-forest/20 bg-white px-6 py-2.5 text-sm font-bold text-forest hover:bg-forest hover:text-white"
+                >
+                  🏅 Lihat Ranking
+                </Link>
+              )}
             </div>
           </div>
 

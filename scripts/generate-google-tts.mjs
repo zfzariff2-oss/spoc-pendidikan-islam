@@ -22,6 +22,10 @@ const { MODULES: T1_MODULES, FINAL_QUIZ: T1_FINAL } = await import(
 const { T2_MODULES, T2_FINAL_QUIZ } = await import(
   "../src/content/ketaatanMalaikatCourse.ts"
 );
+const {
+  IAF_MODULES,
+  IAF_FINAL_QUIZ,
+} = await import("../src/content/islamAgamaFitrahCourse.ts");
 
 const API_KEY = process.env.GOOGLE_TTS_API_KEY;
 if (!API_KEY) {
@@ -42,17 +46,19 @@ fs.mkdirSync(cardsDir, { recursive: true });
 fs.mkdirSync(questionsDir, { recursive: true });
 
 const VOICE = "ms-MY-Wavenet-A";
-/** Suara T2 selang-seli lelaki/perempuan mengikut modul. */
-const T2_MODULE_VOICES = [
+/** Suara selang-seli lelaki/perempuan mengikut modul. */
+const MODULE_VOICES = [
   "ms-MY-Wavenet-A", // Modul 1 — perempuan
   "ms-MY-Wavenet-B", // Modul 2 — lelaki
   "ms-MY-Wavenet-C", // Modul 3 — perempuan
   "ms-MY-Wavenet-D", // Modul 4 — lelaki
 ];
+/** Kursus yang menggunakan suara bergilir mengikut modul. */
+const ALTERNATING_COURSES = new Set(["iaf", "t2"]);
 
 function moduleVoice(courseKey, moduleOrder) {
-  if (courseKey !== "t2") return VOICE;
-  return T2_MODULE_VOICES[(moduleOrder - 1) % T2_MODULE_VOICES.length];
+  if (!ALTERNATING_COURSES.has(courseKey)) return VOICE;
+  return MODULE_VOICES[(moduleOrder - 1) % MODULE_VOICES.length];
 }
 
 function sleep(ms) {
@@ -130,6 +136,12 @@ function questionNarration(question) {
 
 const courses = [
   {
+    key: "iaf",
+    label: "Islam Agama Fitrah",
+    modules: IAF_MODULES,
+    finalQuiz: IAF_FINAL_QUIZ,
+  },
+  {
     key: "t1",
     label: "Solat Mercu Kejayaan",
     modules: T1_MODULES,
@@ -186,10 +198,9 @@ for (const course of courses) {
     ),
     ...course.finalQuiz.questions.map((question) => ({
       question,
-      voice:
-        course.key === "t2"
-          ? moduleVoice(course.key, course.modules.length)
-          : VOICE,
+      voice: ALTERNATING_COURSES.has(course.key)
+        ? moduleVoice(course.key, course.modules.length)
+        : VOICE,
     })),
   ];
   console.log(`--- ${questions.length} soalan ---`);

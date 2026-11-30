@@ -1,3 +1,4 @@
+import * as IAF from "./publicCourseIAF";
 import * as T1 from "./publicCourse";
 import * as T2 from "./publicCourseT2";
 import type { CourseInfo, Module, Quiz, Slide } from "./publicTypes";
@@ -9,6 +10,11 @@ export interface PublicCourse {
 }
 
 export const PUBLIC_COURSES: PublicCourse[] = [
+  {
+    course: IAF.COURSE,
+    modules: IAF.MODULES,
+    finalQuiz: IAF.FINAL_QUIZ,
+  },
   {
     course: T1.COURSE,
     modules: T1.MODULES,
@@ -34,6 +40,17 @@ export function courseForClass(
     PUBLIC_COURSES.find((course) => course.course.classPrefix === prefix) ??
     PUBLIC_COURSES[0]
   );
+}
+
+/** Kursus aktif pelajar: utamakan course_id daripada profil, kemudian kelas. */
+export function courseForProfile(
+  profile: { class_name?: string | null; course_id?: string | null } | null | undefined,
+): PublicCourse {
+  if (profile?.course_id) {
+    const byId = getCourseById(profile.course_id);
+    if (byId) return byId;
+  }
+  return courseForClass(profile?.class_name);
 }
 
 export function getCourseById(id: string): PublicCourse | undefined {
@@ -90,6 +107,6 @@ export function finalQuizForClass(
 }
 
 export function courseTitleForId(courseId: string | null | undefined): string {
-  if (!courseId) return PUBLIC_COURSES[0].course.title;
-  return getCourseById(courseId)?.course.title ?? PUBLIC_COURSES[0].course.title;
+  if (!courseId) return "SPOC Pendidikan Islam";
+  return getCourseById(courseId)?.course.title ?? "SPOC Pendidikan Islam";
 }

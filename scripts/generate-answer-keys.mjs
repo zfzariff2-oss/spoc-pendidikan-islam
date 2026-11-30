@@ -13,8 +13,20 @@ const { COURSE: T1_COURSE, MODULES: T1_MODULES, FINAL_QUIZ: T1_FINAL } =
   await import("../src/content/course.ts");
 const { T2_COURSE, T2_MODULES, T2_FINAL_QUIZ } =
   await import("../src/content/ketaatanMalaikatCourse.ts");
+const {
+  IAF_COURSE,
+  IAF_MODULES,
+  IAF_FINAL_QUIZ,
+} = await import("../src/content/islamAgamaFitrahCourse.ts");
 
 const BUNDLES = [
+  {
+    course: IAF_COURSE,
+    modules: IAF_MODULES,
+    finalQuiz: IAF_FINAL_QUIZ,
+    publicOut: "src/content/publicCourseIAF.ts",
+    seedOut: "supabase/migrations/010_islam_agama_fitrah_seed.sql",
+  },
   {
     course: T1_COURSE,
     modules: T1_MODULES,
@@ -118,7 +130,11 @@ function seedSql({ course, modules, finalQuiz }) {
   lines.push("-- ============================================================================");
   lines.push("-- AUTO-GENERATED oleh scripts/generate-answer-keys.mjs");
   lines.push(`-- Kursus: ${course.title} (${course.id})`);
-  lines.push("-- Jalankan selepas 001, 002, 004, 005 dan 006.");
+  lines.push(
+    course.id === "islam-agama-fitrah"
+      ? "-- Jalankan selepas 001, 002, 004, 005, 006 dan 009."
+      : "-- Jalankan selepas 001, 002, 004, 005 dan 006.",
+  );
   lines.push("-- ============================================================================");
   lines.push("");
   lines.push(`-- Bersihkan metadata kursus ini sahaja (kemajuan pelajar tidak dipadam).`);

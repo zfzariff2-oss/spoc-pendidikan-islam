@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { moduleById } from "@/content/publicCourses";
+import { findQuiz, moduleById } from "@/content/publicCourses";
 import { areSlidesCompleted, isLessonUnlocked } from "@/lib/courseProgress";
 import { supabase } from "@/lib/supabase";
 import { cn, formatDateTimeMY, formatDuration } from "@/lib/utils";
@@ -33,14 +33,7 @@ export default function ProgressPage() {
   }, [session]);
 
   function quizTitle(quizId: string): string {
-    if (quizId === "quiz-m1") return "Kuiz Modul 1";
-    if (quizId === "quiz-m2") return "Kuiz Modul 2";
-    if (quizId === "quiz-m3") return "Kuiz Modul 3";
-    if (quizId === "quiz-m4") return "Kuiz Modul 4";
-    if (quizId === "quiz-m5") return "Kuiz Modul 5";
-    if (quizId === "quiz-m6") return "Kuiz Modul 6";
-    if (quizId === "quiz-m7") return "Kuiz Modul 7";
-    return quizId;
+    return findQuiz(quizId)?.quiz.title ?? quizId;
   }
 
   return (

@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
 import { getCourseById } from "@/content/publicCourses";
 import { downloadCertificatePdf } from "@/lib/certificatePdf";
+import { supabase } from "@/lib/supabase";
 import { playError, playSuccess } from "@/lib/sfx";
+import type { CertificateInfo } from "@/lib/types";
 import SiteShell, { STUDENT_NAV } from "@/components/SiteShell";
 import CertificatePreview from "@/components/CertificatePreview";
 import { Alert, EmptyState, Loading, PageHeader } from "@/components/ui";
@@ -14,9 +16,34 @@ export default function CertificatePage() {
   const { data, loading, error } = useDashboard();
   const [pending, setPending] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [certificates, setCertificates] = useState<CertificateInfo[]>([]);
+  const [certsLoading, setCertsLoading] = useState(true);
+  const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
 
-  const cert = data?.certificate ?? null;
-  const courseContent = data ? getCourseById(data.course.id) : undefined;
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .rpc("get_my_certificates")
+      .then(({ data: result, error: rpcError }) => {
+        if (cancelled) return;
+        if (!rpcError) setCertificates((result as CertificateInfo[]) ?? []);
+        setCertsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const activeCert = data?.certificate ?? null;
+  const availableCerts =
+    certificates.length > 0 ? certificates : activeCert ? [activeCert] : [];
+  const cert =
+    availableCerts.find((item) => item.certificate_number === selectedNumber) ??
+    activeCert ??
+    availableCerts[0] ??
+    null;
+  const certCourse = cert?.course_id ? getCourseById(cert.course_id) : undefined;
+  const courseContent = certCourse ?? (data ? getCourseById(data.course.id) : undefined);
   const templateImage = courseContent?.course.certificateTemplate ?? "sijil-template.png";
   const certificateMode = courseContent?.course.certificateMode ?? "FULL";
 
@@ -56,7 +83,7 @@ export default function CertificatePage() {
         desc="Sijil dikeluarkan selepas anda melengkapkan pentaksiran akhir dan semakan guru (jika ada soalan subjektif)."
       />
 
-      {loading ? (
+      {loading || certsLoading ? (
         <Loading text="Memuatkan sijil…" />
       ) : error || !data ? (
         <div className="mt-6">
@@ -64,6 +91,30 @@ export default function CertificatePage() {
         </div>
       ) : cert ? (
         <div className="mt-6 animate-fade-up">
+          {availableCerts.length > 1 && (
+            <div className="card-pop mb-4 p-4">
+              <p className="text-[11px] font-bold tracking-[0.22em] text-forest">SIJIL KURSUS</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {availableCerts.map((item) => {
+                  const selected = item.certificate_number === cert.certificate_number;
+                  return (
+                    <button
+                      key={item.certificate_number}
+                      type="button"
+                      onClick={() => setSelectedNumber(item.certificate_number)}
+                      className={`transition-soft rounded-full px-4 py-2 text-xs font-bold ${
+                        selected
+                          ? "bg-forest text-white shadow-lg shadow-forest/20"
+                          : "border-2 border-forest/20 bg-white text-forest hover:bg-forest hover:text-white"
+                      }`}
+                    >
+                      {item.course_title ?? "Sijil"} • {item.certificate_number}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <CertificatePreview
             studentName={cert.student_name ?? data.profile.full_name ?? "Pelajar"}
             className={cert.class_name ?? data.profile.class_name}

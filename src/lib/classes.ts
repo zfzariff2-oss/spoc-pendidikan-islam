@@ -1,4 +1,4 @@
-/** Senarai kelas yang dibenarkan untuk kedua-dua kursus. */
+/** Senarai kelas yang dibenarkan untuk semua kursus. */
 
 export const T1_CLASSES = [
   "1 AMANAH",

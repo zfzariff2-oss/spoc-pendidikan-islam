@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 import type { AdminStudentDetail } from "@/lib/types";
 import { formatDateTimeMY, formatDuration } from "@/lib/utils";
 import AdminShell from "@/components/AdminShell";
-import { courseForClass, findQuiz } from "@/content/publicCourses";
+import { courseTitleForId, findQuiz } from "@/content/publicCourses";
 import { Alert, Card, Loading, PageHeader, ProgressBar } from "@/components/ui";
 
 export default function AdminStudentDetailPage() {
@@ -46,7 +46,7 @@ export default function AdminStudentDetailPage() {
             <PageHeader
               kicker="PROGRESS PELAJAR"
               title={data.profile.full_name ?? "Pelajar"}
-              desc={`Kelas: ${data.profile.class_name ?? "—"} • Kursus: ${courseForClass(data.profile.class_name).course.title} • Emel: ${data.profile.email}`}
+              desc={`Kelas: ${data.profile.class_name ?? "—"} • Kursus: ${courseTitleForId(data.profile.course_id)} • Emel: ${data.profile.email}`}
             />
           </div>
 

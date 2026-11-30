@@ -5,7 +5,7 @@ export interface Profile {
   email: string;
   full_name: string | null;
   class_name: string | null;
-  /** Kursus yang ditentukan oleh awalan kelas (1 = T1, 2 = T2). */
+  /** Kursus aktif pelajar (T1: Islam Agama Fitrah / Solat; T2: Ketaatan Malaikat). */
   course_id?: string | null;
   role: Role;
   profile_completed: boolean;
@@ -73,6 +73,19 @@ export interface DashboardCourse {
   subtitle: string;
   description: string;
   class_prefix: string;
+}
+
+/** Kursus yang tersedia untuk pelajar daripada RPC list_my_courses(). */
+export interface StudentCourse {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  sort_order: number;
+  is_active: boolean;
+  completed: boolean;
+  certificate_number: string | null;
+  available: boolean;
 }
 
 export interface DashboardData {

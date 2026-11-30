@@ -357,7 +357,7 @@ function LessonSlide({
   variant: CardVariant;
 }) {
   const meta = TYPE_META[slide.type] ?? TYPE_META.TEXT;
-  const moduleNo = Number(slide.id.match(/^m(\d+)/)?.[1] ?? 1);
+  const moduleNo = Number(slide.id.match(/^(?:iaf-)?m(\d+)/)?.[1] ?? 1);
   const theme = CARD_THEMES[(moduleNo - 1) % CARD_THEMES.length];
   const firstIncomplete = slide.body.findIndex((_, i) => !completedIndices.includes(i));
   const allComplete = revision || completedIndices.length >= slide.body.length;

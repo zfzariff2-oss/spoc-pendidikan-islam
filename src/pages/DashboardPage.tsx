@@ -1,9 +1,12 @@
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
 import { moduleById, courseForClass, getCourseById } from "@/content/publicCourses";
 import { areSlidesCompleted, isLessonUnlocked } from "@/lib/courseProgress";
 import { totalSubQuestions } from "@/lib/quizAnswer";
+import { supabase } from "@/lib/supabase";
+import type { StudentCourse } from "@/lib/types";
 import SiteShell, { STUDENT_NAV } from "@/components/SiteShell";
 import LessonCard from "@/components/LessonCard";
 import { Alert, Loading, ProgressBar, Stat } from "@/components/ui";
@@ -19,8 +22,53 @@ const QUICK_MENU = [
 ];
 
 export default function DashboardPage() {
-  const { profile } = useAuth();
-  const { data, loading, error } = useDashboard();
+  const { profile, refreshProfile } = useAuth();
+  const { data, loading, error, reload } = useDashboard();
+  const navigate = useNavigate();
+  const [courses, setCourses] = useState<StudentCourse[]>([]);
+  const [switchingCourse, setSwitchingCourse] = useState<string | null>(null);
+  const [courseError, setCourseError] = useState<string | null>(null);
+
+  const loadCourses = useCallback(async () => {
+    const { data: result, error: rpcError } = await supabase.rpc("list_my_courses");
+    if (rpcError) {
+      // Skrip 009 mungkin belum dijalankan. Jangan ganggu dashboard pelajar;
+      // senarai kursus hanya akan muncul selepas RPC tersedia.
+      console.warn("list_my_courses:", rpcError.message);
+      setCourses([]);
+      return;
+    }
+    setCourseError(null);
+    setCourses((result as StudentCourse[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    if (!data) return;
+    void loadCourses();
+  }, [data, loadCourses]);
+
+  async function switchCourse(courseId: string) {
+    if (switchingCourse) return;
+    if (courseId === data?.course.id) {
+      navigate("/pelajaran");
+      return;
+    }
+    setSwitchingCourse(courseId);
+    setCourseError(null);
+    const { error: rpcError } = await supabase.rpc("select_course", {
+      p_course_id: courseId,
+    });
+    if (rpcError) {
+      setCourseError(rpcError.message);
+      setSwitchingCourse(null);
+      return;
+    }
+    await refreshProfile();
+    await reload();
+    await loadCourses();
+    setSwitchingCourse(null);
+    navigate("/pelajaran");
+  }
 
   if (loading) {
     return (
@@ -96,6 +144,9 @@ export default function DashboardPage() {
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div className="min-w-0">
             <p className="text-[11px] font-bold tracking-[0.25em] text-white/70">PAPAN PEMUKA</p>
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold tracking-[0.16em] text-white/90">
+              📚 {data.course.title}
+            </span>
             <h1 className="font-display mt-2 text-3xl font-extrabold leading-tight md:text-4xl">
               Assalamualaikum, {data.profile.full_name ?? "pelajar"} 👋
             </h1>
@@ -155,6 +206,91 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {(courseError || courses.length > 1) && (
+        <section className="mt-5" aria-label="Kursus anda">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold tracking-[0.22em] text-forest">KURSUS ANDA</p>
+              <h2 className="font-display mt-1 text-2xl font-extrabold text-slate-900">
+                Pilih kursus untuk dipelajari
+              </h2>
+            </div>
+            <p className="max-w-md text-xs font-medium leading-5 text-slate-500">
+              Kursus seterusnya terbuka selepas kursus sebelumnya selesai. Anda boleh memilih
+              untuk memulakannya bila-bila masa.
+            </p>
+          </div>
+          {courseError && (
+            <div className="mt-3">
+              <Alert>{courseError}</Alert>
+            </div>
+          )}
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {courses.map((course) => {
+              const active = course.is_active;
+              const completed = course.completed;
+              return (
+                <div
+                  key={course.id}
+                  className={`card-pop relative overflow-hidden p-5 ${
+                    active
+                      ? "border-2 border-forest/30 bg-gradient-to-br from-forest/10 via-white to-mint/10"
+                      : "bg-white"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] ${
+                          active
+                            ? "bg-forest text-white"
+                            : completed
+                              ? "bg-mint-light text-mint-dark"
+                              : "bg-sun-light text-sand-dark"
+                        }`}
+                      >
+                        {active ? "Sedang dipelajari" : completed ? "Selesai ✓" : "Tersedia"}
+                      </span>
+                      <h3 className="font-display mt-2 text-xl font-extrabold text-slate-900">
+                        {course.title}
+                      </h3>
+                      <p className="mt-1 text-xs font-medium text-slate-500">{course.subtitle}</p>
+                    </div>
+                    <span aria-hidden className="text-3xl">
+                      {active ? "📖" : completed ? "🏆" : "✨"}
+                    </span>
+                  </div>
+                  <p className="mt-3 line-clamp-2 text-xs leading-5 text-slate-500">
+                    {course.description}
+                  </p>
+                  {completed && course.certificate_number && (
+                    <p className="mt-2 font-mono text-[11px] font-bold text-sand-dark">
+                      Sijil: {course.certificate_number}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void switchCourse(course.id)}
+                    disabled={!!switchingCourse}
+                    className={`transition-soft mt-4 inline-flex items-center rounded-full px-5 py-2.5 text-sm font-bold ${
+                      active
+                        ? "bg-forest text-white shadow-lg shadow-forest/25 hover:bg-forest-light"
+                        : "border-2 border-forest/20 bg-white text-forest hover:bg-forest hover:text-white"
+                    } disabled:cursor-wait disabled:opacity-60`}
+                  >
+                    {switchingCourse === course.id
+                      ? "Menukar kursus…"
+                      : active
+                        ? "Buka Kursus →"
+                        : "Pilih Kursus →"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3" aria-label="Menu pantas">
         {QUICK_MENU.map((m) => {

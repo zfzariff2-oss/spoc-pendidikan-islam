@@ -44,6 +44,11 @@ const COURSE_TONES = [
     chip: "bg-white/15 text-white",
     accent: "text-sun",
   },
+  {
+    card: "from-sand-dark via-forest to-sky-dark",
+    chip: "bg-white/15 text-white",
+    accent: "text-sun-light",
+  },
 ];
 
 export default function HomePage() {
@@ -84,12 +89,13 @@ export default function HomePage() {
             SPOC Pendidikan Islam
           </h1>
           <p className="font-display mt-4 text-2xl font-bold text-mint md:text-3xl">
-            Dua kursus, satu portal pembelajaran 🌟
+            Tiga kursus, satu portal pembelajaran 🌟
           </p>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-white/80">
-            Pilih kursus mengikut kelas anda: <b>Solat Mercu Kejayaan</b> untuk Tingkatan 1
-            dan <b>Ketaatan Malaikat</b> untuk Tingkatan 2. Belajar melalui slaid interaktif,
-            kuiz pelbagai bentuk dan pentaksiran akhir, kemudian raih sijil pencapaian anda.
+            Pelajar Tingkatan 1 memulakan <b>Islam Agama Fitrah</b>, kemudian boleh memilih
+            <b> Solat Mercu Kejayaan</b>. Pelajar Tingkatan 2 mengikuti <b>Ketaatan Malaikat</b>.
+            Belajar melalui slaid interaktif, kuiz pelbagai bentuk dan pentaksiran akhir,
+            kemudian raih sijil pencapaian anda.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -117,10 +123,11 @@ export default function HomePage() {
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
           Semasa melengkapkan profil, pilih kelas yang betul. Sistem akan membuka kursus
-          yang sepadan secara automatik.
+          pertama yang sepadan secara automatik. Untuk Tingkatan 1, kursus Solat Mercu
+          Kejayaan akan muncul sebagai pilihan selepas Islam Agama Fitrah selesai.
         </p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {PUBLIC_COURSES.map((course, index) => {
             const tone = COURSE_TONES[index % COURSE_TONES.length];
             const quizItems = course.modules.reduce(
@@ -206,7 +213,7 @@ export default function HomePage() {
       </main>
 
       <footer className="mt-auto border-t border-slate-200/70 px-6 py-6 text-center text-xs font-medium text-slate-400">
-        SPOC Pendidikan Islam • Tingkatan 1 &amp; 2 • Solat Mercu Kejayaan &amp; Ketaatan Malaikat
+        SPOC Pendidikan Islam • Tingkatan 1 &amp; 2 • Islam Agama Fitrah, Solat Mercu Kejayaan &amp; Ketaatan Malaikat
       </footer>
     </div>
   );

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
-import { courseForClass, findQuiz } from "@/content/publicCourses";
+import { courseForProfile, findQuiz } from "@/content/publicCourses";
 import {
   areSlidesCompleted,
   findLessonIndex,
@@ -57,8 +57,9 @@ export default function QuizPage() {
   const { data: dashboard, loading: dashboardLoading, error: dashboardError, reload: reloadDashboard } = useDashboard();
   const quizEntry = quizId ? findQuiz(quizId) : undefined;
   const module = quizEntry?.module;
-  const studentCourse = courseForClass(profile?.class_name);
-  const courseMismatch = !!quizEntry && quizEntry.course.course.id !== studentCourse.course.id;
+  const studentCourse = courseForProfile(profile);
+  const activeCourseId = dashboard?.course.id ?? studentCourse.course.id;
+  const courseMismatch = !!quizEntry && quizEntry.course.course.id !== activeCourseId;
   const isFinalQuiz = !!quizEntry && !quizEntry.module;
   const [attempts, setAttempts] = useState<QuizAttemptRow[]>([]);
   const [loading, setLoading] = useState(true);
