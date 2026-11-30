@@ -49,7 +49,9 @@ export const CERT_BANNER_PATCH = "sijil-banner-patch.png";
 
 export const CERT_BANNER = {
   patch: { x: 514, y: 406, width: 612, height: 64 },
-  title: { x: 768, baseline: 455, maxWidth: 580, size: 48 },
+  // Pusatkan tajuk pada pusat reben (bukan pusat helaian) supaya teks tidak
+  // masuk ke kawasan ikon masjid di sebelah kiri.
+  title: { x: 820, baseline: 455, maxWidth: 580, size: 48 },
   templateCourseTitle: "Solat Mercu Kejayaan",
 } as const;
 

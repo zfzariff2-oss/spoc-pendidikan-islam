@@ -73,10 +73,11 @@ function drawCentered(
   imageBaseline: number,
   color: ReturnType<typeof rgb>,
   shadow?: { color: ReturnType<typeof rgb>; dx: number; dy: number },
+  imageCenterX: number = CERT_WIDTH / 2,
 ) {
   if (!text) return;
   const textWidth = font.widthOfTextAtSize(text, size);
-  const x = (PAGE_WIDTH - textWidth) / 2;
+  const x = imageCenterX * X_SCALE - textWidth / 2;
   const y = imageYToPdf(imageBaseline);
   if (shadow) {
     page.drawText(text, {
@@ -200,6 +201,7 @@ export async function buildCertificatePdf(input: CertificatePdfInput): Promise<U
       CERT_BANNER.title.baseline,
       white,
       { color: numberShadow, dx: 2 * X_SCALE, dy: 3 * Y_SCALE },
+      CERT_BANNER.title.x,
     );
   }
 
