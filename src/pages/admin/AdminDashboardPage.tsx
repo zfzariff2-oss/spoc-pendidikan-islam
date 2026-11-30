@@ -8,8 +8,7 @@ import { Alert, Loading, PageHeader, Stat } from "@/components/ui";
 
 const LINKS = [
   { href: "/admin/pelajar", label: "Pelajar", desc: "Senarai & progress", icon: "🎓", tone: "from-forest/15 to-mint/15 text-forest" },
-  { href: "/admin/keputusan", label: "Keputusan", desc: "Kuiz & pentaksiran", icon: "🧠", tone: "from-grape/10 to-sky/10 text-grape" },
-  { href: "/admin/semakan", label: "Semakan", desc: "Jawapan subjektif", icon: "📝", tone: "from-coral/10 to-sun/10 text-coral-dark" },
+  { href: "/admin/keputusan", label: "Keputusan", desc: "Kuiz, pentaksiran & analisis", icon: "🧠", tone: "from-grape/10 to-sky/10 text-grape" },
   { href: "/admin/ranking", label: "Ranking", desc: "Ranking kelas", icon: "🏅", tone: "from-sun/20 to-coral/10 text-sun-dark" },
   { href: "/admin/sijil", label: "Sijil", desc: "Senarai sijil", icon: "🏆", tone: "from-coral/10 to-grape/10 text-coral-dark" },
   { href: "/admin/guru", label: "Guru Kelas", desc: "Daftar emel & kelas", icon: "👩‍🏫", tone: "from-mint/15 to-sky/10 text-mint-dark" },
@@ -67,7 +66,6 @@ export default function AdminDashboardPage() {
             <Stat label="Jumlah Sijil" value={stats.certificates} tone="sun" icon="🏆" />
             <Stat label="Purata Progress" value={`${stats.average_progress}%`} tone="sky" icon="📈" />
             <Stat label="Modul" value={stats.modules ?? 11} tone="coral" icon="📚" />
-            <Stat label="Menunggu Semakan" value={stats.pending_grading ?? 0} tone="sun" icon="📝" />
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">

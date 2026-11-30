@@ -1,6 +1,6 @@
 /** Senarai kelas yang dibenarkan untuk kedua-dua kursus. */
 
-const T1_CLASSES = [
+export const T1_CLASSES = [
   "1 AMANAH",
   "1 BUDIMAN",
   "1 CEKAL",
@@ -14,7 +14,7 @@ const T1_CLASSES = [
   "1 MURNI",
 ] as const;
 
-const T2_CLASSES = [
+export const T2_CLASSES = [
   "2 AMANAH",
   "2 BUDIMAN",
   "2 CEKAL",
@@ -31,6 +31,35 @@ const T2_CLASSES = [
 export const CLASS_OPTIONS = [...T1_CLASSES, ...T2_CLASSES] as const;
 
 export type ClassOption = (typeof CLASS_OPTIONS)[number];
+
+export type FormLevel = "1" | "2";
+
+export const FORM_OPTIONS: { value: FormLevel; label: string }[] = [
+  { value: "1", label: "Tingkatan 1" },
+  { value: "2", label: "Tingkatan 2" },
+];
+
+/** Kelas bagi satu tingkatan sahaja — memendekkan dropdown. */
+export function classesForForm(
+  form: FormLevel | "" | null | undefined,
+): readonly ClassOption[] {
+  if (form === "1") return T1_CLASSES;
+  if (form === "2") return T2_CLASSES;
+  return [];
+}
+
+export function matchesFormAndClass(
+  value: string | null | undefined,
+  form: FormLevel | "",
+  className: string,
+): boolean {
+  if (!form && !className) return true;
+  const normalized = normalizeClassName(value);
+  if (!normalized) return false;
+  if (form && !normalized.startsWith(`${form} `)) return false;
+  if (className && normalized !== normalizeClassName(className)) return false;
+  return true;
+}
 
 /** Normalkan kelas kepada huruf besar dan satu ruang sahaja. */
 export function normalizeClassName(value: string | null | undefined): string {

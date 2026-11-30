@@ -28,7 +28,6 @@ import AdminRankingPage from "@/pages/admin/AdminRankingPage";
 import AdminCertificatesPage from "@/pages/admin/AdminCertificatesPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdminTeachersPage from "@/pages/admin/AdminTeachersPage";
-import AdminGradingPage from "@/pages/admin/AdminGradingPage";
 import VisualPreviewPage from "@/pages/VisualPreviewPage";
 import QuestionPreviewPage from "@/pages/QuestionPreviewPage";
 import { Link } from "react-router-dom";
@@ -175,14 +174,6 @@ export default function App() {
         element={
           <RequireStaff>
             <AdminResultsPage />
-          </RequireStaff>
-        }
-      />
-      <Route
-        path="/admin/semakan"
-        element={
-          <RequireStaff>
-            <AdminGradingPage />
           </RequireStaff>
         }
       />

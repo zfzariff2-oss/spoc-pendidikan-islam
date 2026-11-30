@@ -57,11 +57,14 @@ Jalankan sama ada:
   5. `supabase/migrations/006_multi_course_and_grading.sql`
   6. `supabase/migrations/003_seed.sql` (seed T1)
   7. `supabase/migrations/007_t2_seed.sql` (seed T2)
+  8. `supabase/migrations/008_admin_final_analysis.sql` (analisis pentaksiran)
 
 Bagi pangkalan data sedia ada yang sudah mempunyai T1:
 - jalankan **`006_multi_course_and_grading.sql`** untuk multi-kursus, kelas T2,
   jenis soalan baharu dan sijil SPOC;
-- jalankan **`007_t2_seed.sql`** untuk memasukkan kursus Ketaatan Malaikat.
+- jalankan **`007_t2_seed.sql`** untuk memasukkan kursus Ketaatan Malaikat;
+- jalankan **`008_admin_final_analysis.sql`** untuk analisis jawapan, Indeks
+  Kesukaran dan Indeks Diskriminasi pada halaman **Keputusan**.
 
 `003_seed.sql` dan `007_t2_seed.sql` dijana daripada kandungan frontend. Jika kandungan berubah:
 
@@ -202,7 +205,7 @@ src/
   components/                # UI, slaid, kuiz, pentaksiran, sijil
   pages/                     # halaman pelajar + admin + Guru Kelas
   lib/                       # Supabase, PDF sijil, TTS, kelas, utiliti
-supabase/migrations/         # skema, RPC, seed, guru & kelas (004), kunci modul (005)
+supabase/migrations/         # skema, RPC, seed, guru & kelas (004), kunci modul (005), analisis (008)
 integrations/google-sheets/  # Apps Script webhook
 public/audio/tts/            # MP3 tajuk, kad dan soalan
 ```

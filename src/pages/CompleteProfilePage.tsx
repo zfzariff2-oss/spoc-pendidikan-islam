@@ -1,31 +1,77 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { CLASS_OPTIONS, isClassOption, normalizeClassName } from "@/lib/classes";
+import {
+  classCoursePrefix,
+  classesForForm,
+  isClassOption,
+  normalizeClassName,
+  type FormLevel,
+} from "@/lib/classes";
+import { ConfirmDialog } from "@/components/Modal";
 import { Alert, Field, PrimaryButton, SelectInput, TextInput } from "@/components/ui";
 
 export default function CompleteProfilePage() {
   const navigate = useNavigate();
   const { profile, completeProfile } = useAuth();
+  const [name, setName] = useState(profile?.full_name ?? "");
+  const [form, setForm] = useState<FormLevel | "">(
+    (classCoursePrefix(profile?.class_name) ?? "") as FormLevel | "",
+  );
+  const [className, setClassName] = useState(
+    isClassOption(profile?.class_name) ? normalizeClassName(profile?.class_name) : "",
+  );
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
+  const classOptions = classesForForm(form);
+
+  function changeForm(value: FormLevel | "") {
+    setForm(value);
+    setError(null);
+    if (!value || classCoursePrefix(className) !== value) {
+      setClassName("");
+    }
+  }
+
+  function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    setLoading(true);
-    const form = new FormData(e.currentTarget);
+
+    const trimmedName = name.trim();
+    if (trimmedName.length < 3) {
+      setError("Masukkan nama penuh sekurang-kurangnya 3 aksara.");
+      return;
+    }
+    if (!form) {
+      setError("Pilih tingkatan anda terlebih dahulu.");
+      return;
+    }
+    if (!className || !isClassOption(className) || classCoursePrefix(className) !== form) {
+      setError("Pilih kelas yang sepadan dengan tingkatan anda.");
+      return;
+    }
+
+    setConfirmOpen(true);
+  }
+
+  async function confirmSave() {
+    setSaving(true);
+    setError(null);
     try {
-      const next = await completeProfile(
-        String(form.get("name") ?? ""),
-        String(form.get("className") ?? ""),
-      );
-      if (next.role === "ADMIN" || next.role === "TEACHER") navigate("/admin", { replace: true });
-      else navigate("/dashboard", { replace: true });
+      const next = await completeProfile(name.trim(), className);
+      setConfirmOpen(false);
+      if (next.role === "ADMIN" || next.role === "TEACHER") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
     } catch (err) {
+      setConfirmOpen(false);
       setError(err instanceof Error ? err.message : "Gagal menyimpan profil.");
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   }
 
@@ -80,7 +126,8 @@ export default function CompleteProfilePage() {
               <TextInput
                 id="name"
                 name="name"
-                defaultValue={profile?.full_name ?? ""}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
                 placeholder="cth. Ahmad bin Abdullah"
                 autoComplete="name"
                 required
@@ -92,37 +139,90 @@ export default function CompleteProfilePage() {
               Masukkan nama penuh seperti dalam kad pelajar. Nama ini akan tercetak pada sijil dalam HURUF BESAR.
             </p>
 
-            <Field label="KELAS" htmlFor="className">
-              <SelectInput
-                id="className"
-                name="className"
-                defaultValue={
-                  isClassOption(profile?.class_name) ? normalizeClassName(profile?.class_name) : ""
-                }
-                required
-              >
-                <option value="" disabled>
-                  — Pilih kelas anda —
-                </option>
-                {CLASS_OPTIONS.map((className) => (
-                  <option key={className} value={className}>
-                    {className}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="TINGKATAN" htmlFor="formLevel">
+                <SelectInput
+                  id="formLevel"
+                  name="formLevel"
+                  value={form}
+                  onChange={(event) => changeForm(event.target.value as FormLevel | "")}
+                  required
+                >
+                  <option value="" disabled>
+                    — Pilih tingkatan —
                   </option>
-                ))}
-              </SelectInput>
-            </Field>
+                  <option value="1">Tingkatan 1</option>
+                  <option value="2">Tingkatan 2</option>
+                </SelectInput>
+              </Field>
+
+              <Field label="KELAS" htmlFor="className">
+                <SelectInput
+                  id="className"
+                  name="className"
+                  value={className}
+                  onChange={(event) => setClassName(event.target.value)}
+                  disabled={!form}
+                  required
+                >
+                  <option value="" disabled>
+                    {form ? "— Pilih kelas anda —" : "Pilih tingkatan dahulu"}
+                  </option>
+                  {classOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </SelectInput>
+              </Field>
+            </div>
             <p className="-mt-3 text-xs leading-5 text-slate-400">
-              Pilih kelas anda daripada senarai. Kelas digunakan oleh guru untuk memantau kemajuan.
+              Pilih tingkatan dahulu, kemudian kelas anda. Senarai kelas akan ditapis mengikut tingkatan supaya lebih mudah dipilih.
             </p>
 
             {error && <Alert>{error}</Alert>}
 
-            <PrimaryButton type="submit" disabled={loading} className="w-full">
-              {loading ? "Menyimpan…" : "SIMPAN & MULA BELAJAR"}
+            <PrimaryButton type="submit" disabled={saving} className="w-full">
+              {saving ? "Menyimpan…" : "SIMPAN & MULA BELAJAR"}
             </PrimaryButton>
           </form>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={confirmSave}
+        pending={saving}
+        title="Sahkan maklumat anda"
+        description="Adakah anda pasti maklumat yang dimasukkan adalah benar dan tepat?"
+        confirmLabel="Ya, sahkan"
+        cancelLabel="Semak semula"
+      >
+        <div className="rounded-2xl border border-forest/15 bg-forest/5 p-4">
+          <dl className="grid gap-3 text-sm">
+            <div>
+              <dt className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-forest/60">
+                Nama penuh
+              </dt>
+              <dd className="mt-0.5 font-bold text-slate-800">{name.trim() || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-forest/60">
+                Tingkatan &amp; kelas
+              </dt>
+              <dd className="mt-0.5 font-bold text-slate-800">
+                {form ? `Tingkatan ${form}` : "—"}
+                {className ? ` • ${className}` : ""}
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <p className="mt-3 text-xs leading-5 text-slate-500">
+          Nama dan kelas ini akan digunakan pada sijil serta rekod kemajuan anda. Pastikan ejaan nama
+          betul sebelum meneruskan.
+        </p>
+      </ConfirmDialog>
     </div>
   );
 }

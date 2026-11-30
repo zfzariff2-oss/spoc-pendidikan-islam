@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import type { AdminStudent } from "@/lib/types";
+import { matchesFormAndClass, type FormLevel } from "@/lib/classes";
 import { formatDateTimeMY, formatDuration } from "@/lib/utils";
 import AdminShell from "@/components/AdminShell";
+import AdminFilters from "@/components/AdminFilters";
 import { Alert, EmptyState, Loading, PageHeader } from "@/components/ui";
 
 export default function AdminStudentsPage() {
@@ -13,6 +15,13 @@ export default function AdminStudentsPage() {
   const [rows, setRows] = useState<AdminStudent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState<FormLevel | "">("");
+  const [className, setClassName] = useState("");
+
+  const visibleRows = useMemo(
+    () => rows.filter((row) => matchesFormAndClass(row.class_name, form, className)),
+    [rows, form, className],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -40,6 +49,14 @@ export default function AdminStudentsPage() {
             : "Pelajar mendaftar sendiri melalui akaun Google. Nama penuh dan kelas diisi pada log masuk pertama."
         }
       />
+      <AdminFilters
+        form={form}
+        className={className}
+        onFormChange={setForm}
+        onClassNameChange={setClassName}
+        allowedClasses={isTeacher ? profile?.assigned_classes : undefined}
+        summary={`${visibleRows.length} daripada ${rows.length} pelajar dipaparkan.`}
+      />
       {loading ? (
         <Loading text="Memuatkan pelajar…" />
       ) : error ? (
@@ -49,6 +66,10 @@ export default function AdminStudentsPage() {
       ) : rows.length === 0 ? (
         <div className="mt-6">
           <EmptyState icon="🎓" title="Belum ada pelajar." desc="Pelajar akan muncul selepas mereka log masuk dengan akaun Google." />
+        </div>
+      ) : visibleRows.length === 0 ? (
+        <div className="mt-6">
+          <EmptyState icon="🔎" title="Tiada pelajar untuk tapisan ini." desc="Cuba pilih tingkatan atau kelas lain." />
         </div>
       ) : (
         <div className="card-pop mt-6 overflow-hidden !p-0">
@@ -68,7 +89,7 @@ export default function AdminStudentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {rows.map((r) => (
+                {visibleRows.map((r) => (
                   <tr key={r.id} className="even:bg-slate-50/70">
                     <td className="px-4 py-3 font-semibold text-slate-800">
                       {r.full_name ?? "—"}
@@ -83,15 +104,7 @@ export default function AdminStudentsPage() {
                       {r.completed_lessons}/{r.total_lessons}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      {r.final_grading_status === "PENDING" ? (
-                        <span className="rounded-full bg-sun-light px-2 py-0.5 text-[10px] font-bold text-sand-dark">
-                          ⏳ Semakan
-                        </span>
-                      ) : r.final_score != null ? (
-                        `${r.final_score}/${r.final_total}`
-                      ) : (
-                        "—"
-                      )}
+                      {r.final_score != null ? `${r.final_score}/${r.final_total}` : "—"}
                     </td>
                     <td className="px-4 py-3 text-center font-mono text-xs">
                       {r.final_duration != null ? formatDuration(r.final_duration) : "—"}
@@ -115,7 +128,7 @@ export default function AdminStudentsPage() {
           </div>
         </div>
       )}
-      {rows.length > 0 && (
+      {visibleRows.length > 0 && (
         <p className="mt-3 text-xs text-slate-400">
           Dikemas kini: {formatDateTimeMY(new Date().toISOString())}
         </p>

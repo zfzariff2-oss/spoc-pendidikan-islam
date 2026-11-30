@@ -1,9 +1,10 @@
 /** Kerangka navigasi pelajar/admin. */
-import { useState, useTransition, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { cn, initials } from "@/lib/utils";
 import { playClick } from "@/lib/sfx";
+import { ConfirmDialog } from "./Modal";
 
 export interface NavItem {
   href: string;
@@ -28,14 +29,18 @@ export default function SiteShell({
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const [open, setOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const [pending, setPending] = useState(false);
 
-  function doLogout() {
+  async function doLogout() {
     playClick();
-    startTransition(async () => {
+    setPending(true);
+    try {
       await signOut();
       navigate("/login");
-    });
+    } finally {
+      setPending(false);
+    }
   }
 
   const links = (
@@ -68,7 +73,10 @@ export default function SiteShell({
         );
       })}
       <button
-        onClick={doLogout}
+        onClick={() => {
+          playClick();
+          setLogoutOpen(true);
+        }}
         disabled={pending}
         className="transition-soft mt-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-sm font-semibold text-coral-dark hover:bg-coral-light disabled:opacity-50"
       >
@@ -139,6 +147,18 @@ export default function SiteShell({
       </aside>
 
       <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+
+      <ConfirmDialog
+        open={logoutOpen}
+        onClose={() => setLogoutOpen(false)}
+        onConfirm={doLogout}
+        pending={pending}
+        tone="danger"
+        title="Log keluar?"
+        description="Adakah anda pasti untuk log keluar daripada akaun ini?"
+        confirmLabel="Ya, log keluar"
+        cancelLabel="Batal"
+      />
     </div>
   );
 }
@@ -157,7 +177,6 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
   { href: "/admin/pelajar", label: "Pelajar", icon: "🎓" },
   { href: "/admin/keputusan", label: "Keputusan", icon: "🧠" },
-  { href: "/admin/semakan", label: "Semakan", icon: "📝" },
   { href: "/admin/ranking", label: "Ranking", icon: "🏅" },
   { href: "/admin/sijil", label: "Sijil", icon: "🏆" },
   { href: "/admin/guru", label: "Guru Kelas", icon: "👩‍🏫" },
@@ -168,7 +187,6 @@ export const TEACHER_NAV: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: "📊" },
   { href: "/admin/pelajar", label: "Pelajar", icon: "🎓" },
   { href: "/admin/keputusan", label: "Keputusan", icon: "🧠" },
-  { href: "/admin/semakan", label: "Semakan", icon: "📝" },
   { href: "/admin/ranking", label: "Ranking", icon: "🏅" },
   { href: "/admin/sijil", label: "Sijil", icon: "🏆" },
 ];

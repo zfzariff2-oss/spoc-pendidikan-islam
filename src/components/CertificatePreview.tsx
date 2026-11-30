@@ -1,5 +1,7 @@
 import { assetUrl } from "@/lib/asset";
 import {
+  CERT_BANNER,
+  CERT_BANNER_PATCH,
   CERT_COLORS,
   CERT_HEIGHT,
   CERT_LAYOUT,
@@ -10,6 +12,7 @@ import {
   certificateNumberText,
   certificateSentence,
   fitPreviewTextSize,
+  needsCertificateBannerTitle,
   type CertificateMode,
 } from "@/lib/certificateLayout";
 import { playClick } from "@/lib/sfx";
@@ -56,6 +59,18 @@ export default function CertificatePreview({
   const dateText = formatDateMY(issuedAt);
 
   const fullSentence = certificateSentence(courseTitle, issuedAt);
+  const usesDefaultTemplate = templateImage === "sijil-template.png";
+  const replaceBannerTitle =
+    !isFields && usesDefaultTemplate && needsCertificateBannerTitle(courseTitle);
+  const bannerTitle = (
+    courseTitle.trim() || "SPOC Pendidikan Islam"
+  ).toUpperCase();
+  const bannerTitleSize = fitPreviewTextSize(
+    bannerTitle,
+    CERT_BANNER.title.size,
+    CERT_BANNER.title.maxWidth,
+    0.62,
+  );
 
   const nameSize = fitPreviewTextSize(
     nameText,
@@ -176,6 +191,39 @@ export default function CertificatePreview({
             </g>
           ) : (
             <g textAnchor="middle">
+              {replaceBannerTitle && (
+                <g>
+                  <image
+                    href={assetUrl(CERT_BANNER_PATCH)}
+                    x={sx(CERT_BANNER.patch.x)}
+                    y={sy(CERT_BANNER.patch.y)}
+                    width={sx(CERT_BANNER.patch.width)}
+                    height={sy(CERT_BANNER.patch.height)}
+                    preserveAspectRatio="none"
+                  />
+                  <text
+                    x={sx(CERT_BANNER.title.x + 2)}
+                    y={sy(CERT_BANNER.title.baseline + 3)}
+                    fontFamily={serif}
+                    fontWeight="700"
+                    fontSize={sx(bannerTitleSize)}
+                    fill={CERT_COLORS.numberShadow}
+                  >
+                    {bannerTitle}
+                  </text>
+                  <text
+                    x={sx(CERT_BANNER.title.x)}
+                    y={sy(CERT_BANNER.title.baseline)}
+                    fontFamily={serif}
+                    fontWeight="700"
+                    fontSize={sx(bannerTitleSize)}
+                    fill={CERT_COLORS.white}
+                  >
+                    {bannerTitle}
+                  </text>
+                </g>
+              )}
+
               {/* Nama pelajar: bayang halus + teks navy. */}
               <text
                 x={sx(CERT_LAYOUT.name.x + 2)}

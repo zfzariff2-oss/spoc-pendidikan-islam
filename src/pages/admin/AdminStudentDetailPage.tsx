@@ -55,20 +55,16 @@ export default function AdminStudentDetailPage() {
               <div>
                 <p className="text-[11px] font-bold tracking-widest text-grape">PENTAKSIRAN AKHIR</p>
                 <p className="font-display mt-1 text-xl font-extrabold text-slate-900">
-                  {data.final?.grading_status === "PENDING"
-                    ? `Menunggu semakan guru (${data.final.pending_count ?? 0} jawapan)`
-                    : data.final?.submitted_at
-                      ? `${data.final.score}/${data.final.total} • ${data.final.percentage}% • Kedudukan #${data.final.rank ?? "—"}`
-                      : data.final
-                        ? "Sedang dijawab"
-                        : "Belum mula"}
+                  {data.final?.submitted_at
+                    ? `${data.final.score}/${data.final.total} • ${data.final.percentage}% • Kedudukan #${data.final.rank ?? "—"}`
+                    : data.final
+                      ? "Sedang dijawab"
+                      : "Belum mula"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {data.final?.grading_status === "PENDING"
-                    ? `Markah objektif: ${data.final.score ?? 0}/${data.final.total ?? 0} • Dihantar ${formatDateTimeMY(data.final.submitted_at)}`
-                    : data.final?.submitted_at
-                      ? `Masa: ${formatDuration(data.final.duration_seconds)} • ${formatDateTimeMY(data.final.submitted_at)}`
-                      : "Pelajar perlu menyelesaikan semua modul sebelum pentaksiran."}
+                  {data.final?.submitted_at
+                    ? `Masa: ${formatDuration(data.final.duration_seconds)} • ${formatDateTimeMY(data.final.submitted_at)}`
+                    : "Pelajar perlu menyelesaikan semua modul sebelum pentaksiran."}
                 </p>
               </div>
               {data.certificate && (
@@ -114,16 +110,12 @@ export default function AdminStudentDetailPage() {
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                        a.grading_status === "PENDING"
-                          ? "bg-sun-light text-sand-dark"
-                          : a.passed
-                            ? "bg-mint-light text-mint-dark"
-                            : "bg-coral-light text-coral-dark"
+                        a.passed
+                          ? "bg-mint-light text-mint-dark"
+                          : "bg-coral-light text-coral-dark"
                       }`}
                     >
-                      {a.grading_status === "PENDING"
-                        ? "⏳ Menunggu semakan"
-                        : `${a.percentage}% ${a.passed ? "✓" : "✗"}`}
+                      {a.percentage}% {a.passed ? "✓" : "✗"}
                     </span>
                   </li>
                 ))}

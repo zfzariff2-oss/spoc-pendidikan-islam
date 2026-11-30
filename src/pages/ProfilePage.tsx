@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboard } from "@/hooks/useDashboard";
 import { supabase } from "@/lib/supabase";
 import { cn, formatDateTimeMY } from "@/lib/utils";
 import type { QuizAttemptRow } from "@/lib/types";
 import SiteShell, { STUDENT_NAV } from "@/components/SiteShell";
+import { ConfirmDialog } from "@/components/Modal";
 import { Alert, Loading, PageHeader, ProgressBar } from "@/components/ui";
 
 const BADGES = [
@@ -16,10 +17,22 @@ const BADGES = [
 ];
 
 export default function ProfilePage() {
+  const navigate = useNavigate();
   const { profile, signOut } = useAuth();
   const { data, loading, error } = useDashboard();
   const [attempts, setAttempts] = useState<QuizAttemptRow[]>([]);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  async function doLogout() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate("/login", { replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -107,10 +120,7 @@ export default function ProfilePage() {
                 🏅 LIHAT RANKING
               </Link>
               <button
-                onClick={async () => {
-                  setSigningOut(true);
-                  await signOut();
-                }}
+                onClick={() => setLogoutOpen(true)}
                 disabled={signingOut}
                 className="transition-soft inline-flex items-center gap-2 rounded-full border-2 border-coral/30 bg-white px-5 py-2.5 text-xs font-bold tracking-wide text-coral-dark hover:bg-coral-light disabled:opacity-50"
               >
@@ -158,6 +168,18 @@ export default function ProfilePage() {
           </div>
         </>
       )}
+
+      <ConfirmDialog
+        open={logoutOpen}
+        onClose={() => setLogoutOpen(false)}
+        onConfirm={doLogout}
+        pending={signingOut}
+        tone="danger"
+        title="Log keluar?"
+        description="Adakah anda pasti untuk log keluar daripada akaun ini?"
+        confirmLabel="Ya, log keluar"
+        cancelLabel="Batal"
+      />
     </SiteShell>
   );
 }

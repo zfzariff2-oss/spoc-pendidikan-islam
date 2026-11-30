@@ -40,6 +40,26 @@ export const CERT_LAYOUT_T2 = {
 
 export type CertificateMode = "FULL" | "FIELDS";
 
+/**
+ * Templat T1 mempunyai tajuk kursus tercetak pada reben biru. Untuk kursus
+ * lain yang menggunakan templat yang sama, tampal kawasan teks asal dengan
+ * jalur latar (PNG telus) dan lukis semula tajuk kursus semasa.
+ */
+export const CERT_BANNER_PATCH = "sijil-banner-patch.png";
+
+export const CERT_BANNER = {
+  patch: { x: 514, y: 406, width: 612, height: 64 },
+  title: { x: 768, baseline: 455, maxWidth: 580, size: 48 },
+  templateCourseTitle: "Solat Mercu Kejayaan",
+} as const;
+
+export function needsCertificateBannerTitle(courseTitle: string): boolean {
+  return (
+    courseTitle.trim().toLowerCase() !==
+    CERT_BANNER.templateCourseTitle.toLowerCase()
+  );
+}
+
 export function certificateClassValue(className: string | null | undefined): string {
   const value = className?.trim();
   return value || "—";

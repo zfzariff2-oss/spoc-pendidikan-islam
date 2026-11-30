@@ -9,6 +9,7 @@ Buka **Supabase → SQL Editor**, kemudian jalankan mengikut urutan:
 
 1. `supabase/migrations/006_multi_course_and_grading.sql`
 2. `supabase/migrations/007_t2_seed.sql`
+3. `supabase/migrations/008_admin_final_analysis.sql`
 
 > Jangan jalankan `003_seed.sql` pada pangkalan data live yang sudah ada T1
 > kecuali anda mahu set semula metadata T1. Untuk pemasangan baharu, gunakan

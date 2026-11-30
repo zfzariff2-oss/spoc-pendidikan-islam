@@ -2,6 +2,8 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { formatDateMY, upperName } from "./utils";
 import { assetUrl } from "./asset";
 import {
+  CERT_BANNER,
+  CERT_BANNER_PATCH,
   CERT_HEIGHT,
   CERT_LAYOUT,
   CERT_LAYOUT_T2,
@@ -10,6 +12,7 @@ import {
   certificateClassValue,
   certificateNumberText,
   certificateSentence,
+  needsCertificateBannerTitle,
   type CertificateMode,
 } from "./certificateLayout";
 
@@ -149,6 +152,12 @@ async function loadTemplate(doc: PDFDocument, templateImage: string) {
   return doc.embedPng(await response.arrayBuffer());
 }
 
+async function loadBannerPatch(doc: PDFDocument) {
+  const response = await fetch(assetUrl(CERT_BANNER_PATCH));
+  if (!response.ok) throw new Error("Jalur tajuk sijil tidak dapat dimuatkan.");
+  return doc.embedPng(await response.arrayBuffer());
+}
+
 export async function buildCertificatePdf(input: CertificatePdfInput): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]); // A4 landskap
@@ -159,6 +168,40 @@ export async function buildCertificatePdf(input: CertificatePdfInput): Promise<U
 
   const template = await loadTemplate(doc, input.templateImage ?? "sijil-template.png");
   page.drawImage(template, { x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT });
+
+  // Templat T1 membawa tajuk kursus tercetak. Bagi kursus lain, tampal
+  // kawasan tajuk dengan latar reben dan lukis tajuk kursus semasa.
+  const usesDefaultTemplate =
+    (input.templateImage ?? "sijil-template.png") === "sijil-template.png";
+  if (usesDefaultTemplate && needsCertificateBannerTitle(input.courseTitle)) {
+    const bannerPatch = await loadBannerPatch(doc);
+    const banner = CERT_BANNER.patch;
+    page.drawImage(bannerPatch, {
+      x: banner.x * X_SCALE,
+      y: PAGE_HEIGHT - (banner.y + banner.height) * Y_SCALE,
+      width: banner.width * X_SCALE,
+      height: banner.height * Y_SCALE,
+    });
+
+    const bannerTitle = (
+      input.courseTitle.trim() || "SPOC Pendidikan Islam"
+    ).toUpperCase();
+    const bannerSizePt = fitFontSize(
+      serifBold,
+      bannerTitle,
+      CERT_BANNER.title.size * X_SCALE,
+      CERT_BANNER.title.maxWidth * X_SCALE,
+    );
+    drawCentered(
+      page,
+      bannerTitle,
+      serifBold,
+      bannerSizePt,
+      CERT_BANNER.title.baseline,
+      white,
+      { color: numberShadow, dx: 2 * X_SCALE, dy: 3 * Y_SCALE },
+    );
+  }
 
   const mode = input.mode ?? "FULL";
   const displayName = upperName(input.studentName) || "PELAJAR";

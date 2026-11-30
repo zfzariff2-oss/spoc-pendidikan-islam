@@ -35,8 +35,8 @@ const DATA = {
     "subtitle": "Pendidikan Islam Tingkatan 2",
     "description": "Kursus SPOC interaktif tentang ketaatan malaikat: pengertian dan dalil, nama dan tugas, perbezaan dengan manusia, serta hikmah beriman kepada malaikat.",
     "classPrefix": "2",
-    "certificateTemplate": "sijil-template-ketaatan-malaikat.png",
-    "certificateMode": "FIELDS"
+    "certificateTemplate": "sijil-template.png",
+    "certificateMode": "FULL"
   },
   "MODULES": [
     {

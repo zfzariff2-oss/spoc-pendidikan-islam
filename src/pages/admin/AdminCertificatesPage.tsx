@@ -1,19 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { getCourseById } from "@/content/publicCourses";
 import { downloadCertificatePdf } from "@/lib/certificatePdf";
+import { matchesFormAndClass, type FormLevel } from "@/lib/classes";
 import { playClick, playError, playSuccess } from "@/lib/sfx";
 import type { AdminCertificateRow } from "@/lib/types";
 import { formatDateMY, formatDuration } from "@/lib/utils";
 import AdminShell from "@/components/AdminShell";
+import AdminFilters from "@/components/AdminFilters";
 import { Alert, EmptyState, Loading, PageHeader } from "@/components/ui";
 
 export default function AdminCertificatesPage() {
+  const { profile } = useAuth();
+  const isTeacher = profile?.role === "TEACHER";
   const [rows, setRows] = useState<AdminCertificateRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
+  const [form, setForm] = useState<FormLevel | "">("");
+  const [className, setClassName] = useState("");
+
+  const visibleRows = useMemo(
+    () => rows.filter((row) => matchesFormAndClass(row.class_name, form, className)),
+    [rows, form, className],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -56,6 +68,14 @@ export default function AdminCertificatesPage() {
   return (
     <AdminShell>
       <PageHeader kicker="PEMANTAUAN SIJIL" title="Sijil" desc={`${rows.length} sijil dikeluarkan.`} />
+      <AdminFilters
+        form={form}
+        className={className}
+        onFormChange={setForm}
+        onClassNameChange={setClassName}
+        allowedClasses={isTeacher ? profile?.assigned_classes : undefined}
+        summary={`${visibleRows.length} daripada ${rows.length} sijil dipaparkan.`}
+      />
       {loading ? (
         <Loading text="Memuatkan sijil…" />
       ) : error ? (
@@ -64,7 +84,11 @@ export default function AdminCertificatesPage() {
         </div>
       ) : rows.length === 0 ? (
         <div className="mt-6">
-          <EmptyState icon="🏆" title="Belum ada sijil dikeluarkan." desc="Sijil dijana selepas pelajar menghantar pentaksiran akhir dan semakan guru selesai." />
+          <EmptyState icon="🏆" title="Belum ada sijil dikeluarkan." desc="Sijil dijana secara automatik selepas pelajar menghantar pentaksiran akhir." />
+        </div>
+      ) : visibleRows.length === 0 ? (
+        <div className="mt-6">
+          <EmptyState icon="🔎" title="Tiada sijil untuk tapisan ini." desc="Cuba pilih tingkatan atau kelas lain." />
         </div>
       ) : (
         <div className="card-pop mt-6 overflow-hidden !p-0">
@@ -83,7 +107,7 @@ export default function AdminCertificatesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {rows.map((r) => (
+                {visibleRows.map((r) => (
                   <tr key={r.certificate_number} className="even:bg-slate-50/70">
                     <td className="px-4 py-3 font-mono text-xs font-bold text-slate-700">
                       <Link to={`/sijil/${r.certificate_number}`} className="underline decoration-slate-300 hover:text-forest">

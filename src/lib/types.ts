@@ -261,6 +261,45 @@ export interface AdminAttempts {
   final_attempts: AdminFinalAttempt[];
 }
 
+/** Kunci jawapan pentaksiran akhir (bentuk JSONB dari question_keys). */
+export interface FinalAnswerKey {
+  correct?: string;
+  accepted?: string[];
+  pairs?: Record<string, string>;
+}
+
+export interface FinalAnalysisQuestion {
+  question_id: string;
+  quiz_id: string;
+  course_id: string;
+  course_title: string;
+  question_text: string;
+  question_type: "MCQ" | "TRUE_FALSE" | "FILL_BLANK" | "MATCHING" | "SUBJECTIVE";
+  points: number;
+  correct_answer: string | null;
+  answer_key: FinalAnswerKey | null;
+}
+
+export interface FinalAnalysisAttempt {
+  id: string;
+  student_id: string;
+  student_name: string | null;
+  class_name: string | null;
+  course_id: string;
+  course_title: string;
+  submitted_at: string;
+  score: number;
+  total: number;
+  percentage: number;
+  answers: Record<string, unknown>;
+  review: ReviewItem[];
+}
+
+export interface FinalAnalysisData {
+  questions: FinalAnalysisQuestion[];
+  attempts: FinalAnalysisAttempt[];
+}
+
 export interface AdminCertificateRow {
   certificate_number: string;
   student_id: string;
