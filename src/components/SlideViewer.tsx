@@ -268,6 +268,81 @@ function CardContent({
   );
 }
 
+function TranscriptPanel({
+  segments,
+  activeIndex,
+  fallbackText,
+  arabic,
+}: {
+  segments: string[];
+  activeIndex: number;
+  fallbackText: string;
+  arabic?: string;
+}) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const active = activeRef.current;
+    if (!box || !active) return;
+    const top = active.offsetTop;
+    const bottom = top + active.offsetHeight;
+    if (top < box.scrollTop || bottom > box.scrollTop + box.clientHeight) {
+      box.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
+    }
+  }, [activeIndex]);
+
+  return (
+    <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-bold text-slate-600">
+          📝 Transkrip &amp; teks penuh
+        </p>
+        {activeIndex >= 0 && (
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-forest">
+            <Equalizer /> Sedang dibaca
+          </span>
+        )}
+      </div>
+      <div
+        ref={boxRef}
+        className="relative mt-2 max-h-64 space-y-1.5 overflow-y-auto pr-1"
+      >
+        {segments.length > 0 ? (
+          segments.map((sentence, i) => (
+            <p
+              key={i}
+              ref={i === activeIndex ? activeRef : undefined}
+              className={cn(
+                "rounded-lg px-2 py-1 text-xs leading-6 transition-colors",
+                i === activeIndex
+                  ? "bg-sun-light font-semibold text-slate-900"
+                  : "text-slate-500",
+              )}
+            >
+              {sentence}
+            </p>
+          ))
+        ) : (
+          <p className="whitespace-pre-wrap text-xs leading-6 text-slate-500">
+            {fallbackText}
+          </p>
+        )}
+        {arabic && (
+          <p
+            className="arabic-text text-right text-lg leading-9 text-slate-800"
+            lang="ar"
+            dir="rtl"
+          >
+            {arabic}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function LessonSlide({
   slide,
   completedIndices,
@@ -302,7 +377,11 @@ function LessonSlide({
   const readyLabel = sequenceState === "paused" ? "Sambung Dengar" : "Mula Dengar";
 
   useEffect(() => {
-    if (completedIndices.length >= slide.body.length && sequenceState !== "completed") {
+    if (
+      completedIndices.length >= slide.body.length &&
+      sequenceState !== "completed" &&
+      sequenceState !== "playing"
+    ) {
       setSequenceState("completed");
       setCurrentIndex(null);
       setIntroActive(false);
@@ -373,10 +452,18 @@ function LessonSlide({
       index === 0 && slide.narration
         ? slide.narration
         : narrationForCard(slide.body[index], index, variant);
+    setSequenceState("playing");
+    setCurrentIndex(index);
+    setIntroActive(false);
+    setAudioProgress(null);
     playAudioOrSpeak(
       cardAudioUrl(slide.id, index),
       text,
-      slide.image ? () => setAudioProgress(null) : undefined,
+      () => {
+        setSequenceState("completed");
+        setCurrentIndex(null);
+        setAudioProgress(null);
+      },
       slide.image
         ? (currentTime, duration) =>
             setAudioProgress({ index, currentTime, duration })
@@ -385,8 +472,8 @@ function LessonSlide({
   }
 
   function stateFor(index: number): CardState {
-    if (revision || sequenceState === "completed" || completedIndices.includes(index)) return "completed";
     if (sequenceState === "playing" && currentIndex === index) return "playing";
+    if (revision || sequenceState === "completed" || completedIndices.includes(index)) return "completed";
     if ((sequenceState === "idle" || sequenceState === "paused") && index === firstIncomplete) return "ready";
     return "locked";
   }
@@ -663,7 +750,7 @@ function LessonSlide({
     const transcriptText = slide.narration ?? slide.body.join(" ");
     const transcriptSegments = splitNarration(transcriptText);
     const activeSentence =
-      visualState === "playing" && !introActive && audioProgress?.index === 0
+      sequenceState === "playing" && !introActive && audioProgress?.index === 0
         ? activeNarrationIndex(transcriptSegments, audioProgress)
         : -1;
 
@@ -734,48 +821,12 @@ function LessonSlide({
             </div>
           )}
 
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold text-slate-600">
-                📝 Transkrip &amp; teks penuh
-              </p>
-              {visualState === "playing" && !introActive && (
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-forest">
-                  <Equalizer /> Sedang dibaca
-                </span>
-              )}
-            </div>
-            <div className="mt-2 space-y-1.5">
-              {transcriptSegments.length > 0 ? (
-                transcriptSegments.map((sentence, i) => (
-                  <p
-                    key={i}
-                    className={cn(
-                      "rounded-lg px-2 py-1 text-xs leading-6 transition-colors",
-                      i === activeSentence
-                        ? "bg-sun-light font-semibold text-slate-900"
-                        : "text-slate-500",
-                    )}
-                  >
-                    {sentence}
-                  </p>
-                ))
-              ) : (
-                <p className="whitespace-pre-wrap text-xs leading-6 text-slate-500">
-                  {transcriptText}
-                </p>
-              )}
-              {slide.arabic && (
-                <p
-                  className="arabic-text text-right text-lg leading-9 text-slate-800"
-                  lang="ar"
-                  dir="rtl"
-                >
-                  {slide.arabic}
-                </p>
-              )}
-            </div>
-          </div>
+          <TranscriptPanel
+            segments={transcriptSegments}
+            activeIndex={activeSentence}
+            fallbackText={transcriptText}
+            arabic={slide.arabic}
+          />
         </div>
       </div>
     );
