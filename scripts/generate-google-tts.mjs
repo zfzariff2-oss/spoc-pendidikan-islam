@@ -42,12 +42,24 @@ fs.mkdirSync(cardsDir, { recursive: true });
 fs.mkdirSync(questionsDir, { recursive: true });
 
 const VOICE = "ms-MY-Wavenet-A";
+/** Suara T2 selang-seli lelaki/perempuan mengikut modul. */
+const T2_MODULE_VOICES = [
+  "ms-MY-Wavenet-A", // Modul 1 — perempuan
+  "ms-MY-Wavenet-B", // Modul 2 — lelaki
+  "ms-MY-Wavenet-C", // Modul 3 — perempuan
+  "ms-MY-Wavenet-D", // Modul 4 — lelaki
+];
+
+function moduleVoice(courseKey, moduleOrder) {
+  if (courseKey !== "t2") return VOICE;
+  return T2_MODULE_VOICES[(moduleOrder - 1) % T2_MODULE_VOICES.length];
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function synthesize(text, outPath, label, attempt = 1) {
+async function synthesize(text, outPath, label, voice = VOICE, attempt = 1) {
   if (!force && fs.existsSync(outPath) && fs.statSync(outPath).size > 1000) {
     console.log(`↷ skip ${label}`);
     return;
@@ -55,7 +67,7 @@ async function synthesize(text, outPath, label, attempt = 1) {
 
   const body = {
     input: { text },
-    voice: { languageCode: "ms-MY", name: VOICE },
+    voice: { languageCode: "ms-MY", name: voice },
     audioConfig: { audioEncoding: "MP3", speakingRate: 0.95, pitch: 0 },
   };
 
@@ -73,7 +85,7 @@ async function synthesize(text, outPath, label, attempt = 1) {
     if ((res.status === 429 || res.status >= 500) && attempt < 3) {
       console.warn(`… retry ${label} (${res.status})`);
       await sleep(2000 * attempt);
-      return synthesize(text, outPath, label, attempt + 1);
+      return synthesize(text, outPath, label, voice, attempt + 1);
     }
     throw new Error(`Gagal ${label}: HTTP ${res.status} ${detail.slice(0, 300)}`);
   }
@@ -140,11 +152,13 @@ for (const course of courses) {
   console.log(`\n=== ${course.label}: ${slideCount} tajuk, ${cardCount} kad ===`);
 
   for (const module of course.modules) {
+    const voice = moduleVoice(course.key, module.order);
     for (const slide of module.slides) {
       await synthesize(
         normalizeTtsText(`${slide.title}.`),
         path.join(titlesDir, `${slide.id}.mp3`),
         `${slide.id}-title`,
+        voice,
       );
 
       const variant = slideCardVariant(module.order, slide.type);
@@ -157,21 +171,34 @@ for (const course of courses) {
           normalizeTtsText(text),
           path.join(cardsDir, `${slide.id}-${index}.mp3`),
           `${slide.id}-${index}`,
+          voice,
         );
       }
     }
   }
 
   const questions = [
-    ...course.modules.flatMap((module) => module.quiz.questions),
-    ...course.finalQuiz.questions,
+    ...course.modules.flatMap((module) =>
+      module.quiz.questions.map((question) => ({
+        question,
+        voice: moduleVoice(course.key, module.order),
+      })),
+    ),
+    ...course.finalQuiz.questions.map((question) => ({
+      question,
+      voice:
+        course.key === "t2"
+          ? moduleVoice(course.key, course.modules.length)
+          : VOICE,
+    })),
   ];
   console.log(`--- ${questions.length} soalan ---`);
-  for (const question of questions) {
+  for (const { question, voice } of questions) {
     await synthesize(
       questionNarration(question),
       path.join(questionsDir, `${question.id}.mp3`),
       question.id,
+      voice,
     );
   }
 }

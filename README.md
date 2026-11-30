@@ -96,8 +96,10 @@ $env:GOOGLE_TTS_API_KEY="..."; npm run generate:tts
 Guna `-- --force` untuk jana semula semua fail. Key Google hanya digunakan
 semasa penjanaan dan **tidak** disimpan dalam repo/frontend. Jika key pernah
 dikongsi, hadkan penggunaannya pada Google Cloud Console dan tukar key baharu.
-Edge TTS menggunakan suara `ms-MY-YasminNeural`; Google TTS menggunakan
-`ms-MY-Wavenet-A`.
+Edge TTS menggunakan suara `ms-MY-YasminNeural` sahaja; Google TTS menggunakan
+`ms-MY-Wavenet-A` untuk T1, manakala T2 menggunakan suara berselang-seli
+`ms-MY-Wavenet-A/B/C/D` mengikut modul (perempuan/lelaki/perempuan/lelaki).
+Gunakan Google TTS untuk T2 jika mahu kekalkan variasi suara tersebut.
 
 Fail audio disimpan di:
 

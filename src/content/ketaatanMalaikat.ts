@@ -6,9 +6,13 @@
  * dipaparkan semula di atas imej.
  *
  * Ayat Al-Quran dan hadis di bawah telah disemak dengan sumber sahih:
- * - Al-Baqarah 2:177, Al-Tahrim 66:6, Qaf 50:18 — AlQuran Cloud (Uthmani)
- * - Sahih Muslim 8 — hadis Jibril
- * - Sunan Al-Tirmizi 2685 — hadis Abu Umamah Al-Bahili
+ * - Al-Baqarah 2:177, 2:285; An-Nisa 4:136; At-Tahrim 66:6; Qaf 50:17-18;
+ *   Al-Infitar 82:10-12; Ghafir 40:7; Al-Haqqah 69:17; Az-Zumar 39:75;
+ *   As-Saffat 37:166 — AlQuran Cloud (Uthmani)
+ * - Sahih Muslim 8, 7283, 432-433 — hadis Jibril dan asal kejadian malaikat
+ * - Sahih Bukhari 4851, 6491 — 600 sayap dan catatan niat/amalan
+ * - Sunan Al-Tirmizi 1072, 2685 — Munkar/Nakir dan hadis Abu Umamah Al-Bahili
+ * - Sunan Ibn Majah 226, Sunan Abu Daud 3507 — malaikat dan penuntut ilmu
  */
 
 export type VisualCardKind = "TEXT" | "QUOTE" | "SUMMARY" | "ACTIVITY";
@@ -60,7 +64,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 1",
         transcript:
-          "Beriman kepada malaikat bermaksud yakin bahawa malaikat ialah makhluk Allah yang dijadikan daripada cahaya. Mereka sentiasa mentaati perintah Allah dan tidak pernah melanggar larangan-Nya. Keimanan kepada malaikat ialah salah satu daripada rukun iman.",
+          "Assalamualaikum warahmatullahi wabarakatuh dan selamat datang ke Modul Pertama bagi tajuk Ketaatan Malaikat. Dalam modul ini, kita akan mempelajari pengertian beriman kepada malaikat, dalil kewajipannya, asal kejadian mereka, serta kehebatan rupa bentuk Malaikat Jibril Alaihissalam. Beriman kepada malaikat bermaksud kita yakin bahawa malaikat merupakan makhluk Allah Subhanahu wa Taala yang dijadikan daripada cahaya. Para malaikat sentiasa mentaati segala perintah Allah Subhanahu wa Taala dan tidak pernah sekali-kali melanggar larangan-Nya. Keimanan kepada malaikat merupakan salah satu daripada rukun iman yang wajib diyakini oleh setiap individu Muslim. Seterusnya, mengenai asal kejadian malaikat, mereka diciptakan daripada cahaya, berbeza daripada jin yang diciptakan daripada api dan manusia yang diciptakan daripada tanah. Hal ini berdasarkan hadis sahih riwayat Muslim daripada Ummul Mukminin Aisyah Radiallahuanha bahawa Rasulullah Sallallahu Alaihi Wasallam bersabda yang bermaksud, malaikat dijadikan daripada cahaya, jin dijadikan daripada lidah api, dan Nabi Adam dijadikan daripada apa yang telah disifatkan kepada kalian, iaitu tanah.",
       },
       {
         id: "m1-k2",
@@ -76,7 +80,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         translation:
           "Bukanlah kebajikan itu sekadar menghadapkan muka ke timur dan barat, tetapi kebajikan ialah beriman kepada Allah, hari akhirat, malaikat dan kitab.",
         transcript:
-          "Firman Allah dalam Surah Al-Baqarah ayat 177 menegaskan bahawa kebajikan yang sebenar termasuk beriman kepada Allah, hari akhirat, malaikat dan kitab.",
+          "Kewajipan beriman kepada malaikat ini dibuktikan melalui beberapa dalil daripada Al-Quran dan hadis sahih. Dalam Surah Al-Baqarah ayat 177, Allah Subhanahu wa Taala berfirman yang bermaksud, bukanlah perkara kebajikan itu hanya kamu menghadapkan muka ke pihak timur dan barat, tetapi kebajikan itu ialah berimannya seseorang kepada Allah, hari akhirat, malaikat, dan kitab. Selain itu, dalam Surah Al-Baqarah ayat 285, Allah menegaskan bahawa Rasulullah Sallallahu Alaihi Wasallam dan orang-orang yang beriman meyakini kesemua rukun iman termasuklah para malaikat. Manakala dalam Surah An-Nisa ayat 136 pula, Allah memerintahkan orang beriman supaya teguh beriman serta memberikan ancaman kesesatan yang jauh bagi sesiapa yang mengingkari kewujudan malaikat.",
       },
       {
         id: "m1-k3",
@@ -92,7 +96,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         translation:
           "Hendaklah kamu beriman kepada Allah, malaikat, kitab, para rasul dan hari akhirat, serta beriman dengan ketentuan Allah yang baik dan buruk.",
         transcript:
-          "Dalam hadis riwayat Muslim daripada Umar bin Al-Khattab RA, Rasulullah SAW menjelaskan bahawa iman ialah beriman kepada Allah, malaikat, kitab, para rasul, hari akhirat, serta ketentuan Allah yang baik dan buruk.",
+          "Dari sudut hadis pula, Umar bin Al-Khattab Radiallahuanhu meriwayatkan bahawa ketika Malaikat Jibril Alaihissalam bertanya kepada Rasulullah Sallallahu Alaihi Wasallam tentang iman, baginda bersabda yang bermaksud, hendaklah kamu beriman kepada Allah, malaikat, kitab, para rasul dan hari akhirat, serta beriman dengan ketentuan Allah yang baik dan yang buruk.",
       },
       {
         id: "m1-k4",
@@ -104,7 +108,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Muttafaqun 'Alaih",
         transcript:
-          "Ibnu Mas'ud RA meriwayatkan bahawa Nabi Muhammad SAW pernah melihat Malaikat Jibril AS dalam rupa bentuknya yang asal dengan 600 sayap.",
+          "Sebagai ilmu tambahan yang menarik, para ulama tafsir dan pensyarah hadis seperti Imam Ibnu Kathir dan Al-Hafiz Ibnu Hajar Al-Asqalani menjelaskan bahawa Rasulullah Sallallahu Alaihi Wasallam pernah melihat Malaikat Jibril Alaihissalam dalam rupa bentuk asalnya. Menurut hadis riwayat Bukhari dan Muslim daripada Abdullah bin Masud Radiallahuanhu ketika mentafsirkan Surah An-Najm ayat 11, Nabi Muhammad Sallallahu Alaihi Wasallam melihat Malaikat Jibril mempunyai sebanyak 600 sayap. Berdasarkan penafsiran Surah At-Takwir ayat 23 dan Surah An-Najm ayat 18 pula, saiz fizikal Malaikat Jibril dalam rupa asalnya adalah sangat besar sehingga mampu menutup seluruh ufuk langit dari timur ke barat.",
       },
       {
         id: "m1-k5",
@@ -116,7 +120,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "SUMMARY",
         source: "Pengukuhan Modul 1",
         transcript:
-          "Anda telah mempelajari maksud beriman kepada malaikat serta dalil Al-Quran dan hadis. Selesaikan latihan pengukuhan Modul 1 sebelum meneruskan ke Modul 2.",
+          "Demikianlah penerangan bagi Modul Pertama. Sila lengkapkan soalan pengukuhan yang disediakan sebelum meneruskan pembelajaran ke modul seterusnya.",
       },
     ],
   },
@@ -140,7 +144,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 2",
         transcript:
-          "Jibril menyampaikan wahyu kepada para rasul. Mikail mengurus rezeki, menurunkan hujan dan menumbuhkan tanaman. Israfil meniup sangkakala. Malakul Maut atau Izrail mencabut nyawa semua makhluk yang bernyawa.",
+          "Selamat datang ke Modul Kedua. Dalam modul ini, kita akan mengenali sepuluh orang malaikat utama yang wajib diketahui beserta tugas khusus masing-masing, di samping tugas-tugas tambahan para malaikat yang lain berdasarkan dalil Al-Quran, hadis sahih, serta rujukan kitab muktabar seperti kitab Al-Habaik fi Akhbar Al-Malaik karangan Imam Jalaluddin As-Suyuti. Malaikat pertama ialah Jibril Alaihissalam yang bertugas menyampaikan wahyu daripada Allah Subhanahu wa Taala kepada para nabi dan rasul, sebagaimana disebut dalam Surah Asy-Syuara ayat 193 hingga 194. Malaikat kedua ialah Mikail Alaihissalam yang ditugaskan menguruskan rezeki, menurunkan hujan, dan menumbuhkan tanaman dengan izin Allah. Malaikat ketiga ialah Israfil Alaihissalam yang bertanggungjawab meniup sangkakala pada hari kiamat dan hari kebangkitan. Malaikat keempat ialah Malakul Maut, atau masyhur dikenali sebagai Izrail dalam kitab-kitab turath, yang bertugas mencabut nyawa semua makhluk yang bernyawa apabila tiba ajalnya, seperti yang dinyatakan dalam Surah As-Sajdah ayat 11.",
       },
       {
         id: "m2-k2",
@@ -152,7 +156,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 2",
         transcript:
-          "Malaikat Raqib mencatat amalan baik manusia, manakala Malaikat Atid mencatat amalan jahat manusia.",
+          "Seterusnya, malaikat kelima ialah Raqib yang bertugas mencatat amalan baik manusia di sebelah kanan, manakala malaikat keenam ialah Atid yang bertugas mencatat amalan jahat manusia di sebelah kiri, sebagaimana dirakamkan dalam Surah Qaf ayat 17 hingga 18.",
       },
       {
         id: "m2-k3",
@@ -164,7 +168,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 2",
         transcript:
-          "Malaikat Munkar dan Nakir menyoal orang yang telah meninggal dunia di alam barzakh. Malaikat Ridhwan menjaga syurga dan Malaikat Malik menjaga neraka.",
+          "Malaikat ketujuh dan kelapan ialah Munkar dan Nakir yang bertugas menyoal orang yang telah meninggal dunia di dalam kubur mengenai Tuhannya, agamanya, dan Nabinya berdasarkan hadis hasan riwayat At-Tirmizi. Malaikat kesembilan ialah Ridhwan yang ditugaskan menjaga pintu syurga dan menyambut para penghuninya. Manakala malaikat kesepuluh ialah Malik, iaitu ketua malaikat penjaga neraka sebagaimana disebut dalam Surah Az-Zukhruf ayat 77.",
       },
       {
         id: "m2-k4",
@@ -176,7 +180,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 2",
         transcript:
-          "Para malaikat juga sentiasa bertasbih kepada Allah, menanggung Arasy, membisikkan kebaikan ke dalam hati manusia, menghamparkan sayap kepada orang yang menuntut ilmu, serta mendoakan kesejahteraan dan keampunan kepada orang Islam yang taat.",
+          "Selain sepuluh tugas khusus tersebut, para malaikat juga melaksanakan pelbagai tugas tambahan yang mulia. Pertama, terdapat malaikat penanggung Arasy yang dikenali sebagai Hamalatul Arsy. Berdasarkan Surah Ghafir ayat 7, mereka menanggung Arasy Allah sambil bertasbih dan memohon keampunan bagi orang-orang yang beriman. Pada hari kiamat kelak, bilangan malaikat yang menanggung Arasy adalah seramai lapan orang, seperti yang dinyatakan dalam Surah Al-Haqqah ayat 17. Kedua, para malaikat sentiasa mengelilingi Arasy dan memenuhi langit dengan bertasbih serta memuji Allah tanpa rasa letih atau jemu, sebagaimana dijelaskan dalam Surah Az-Zumar ayat 75 dan Surah As-Saffat ayat 166. Ketiga, berdasarkan hadis riwayat Ibnu Majah dan Abu Dawud, para malaikat akan merendahkan dan menghamparkan sayap-sayap mereka kerana reda terhadap orang yang keluar menuntut ilmu, serta sentiasa memohon keampunan buat orang yang berilmu dan penuntut ilmu.",
       },
       {
         id: "m2-k5",
@@ -192,7 +196,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         translation:
           "Sesungguhnya Allah, para malaikat-Nya dan penduduk langit dan bumi, sehingga semut di dalam sarang dan ikan di lautan, semuanya mendoakan kebaikan bagi orang yang mengajarkan kebaikan kepada manusia.",
         transcript:
-          "Hadis riwayat Al-Tirmizi daripada Abu Umamah Al-Bahili RA menjelaskan bahawa Allah, para malaikat dan seluruh penduduk langit dan bumi mendoakan kebaikan kepada orang yang mengajarkan kebaikan kepada manusia.",
+          "Keempat, para malaikat juga membisikkan kebaikan ke dalam hati manusia serta mendoakan kesejahteraan dan keampunan kepada orang Islam yang taat. Hal ini selari dengan sabda Rasulullah Sallallahu Alaihi Wasallam dalam hadis riwayat At-Tirmizi daripada Abu Umamah Al-Bahili Radiallahuanhu yang bermaksud, sesungguhnya Allah, para malaikat, penduduk langit dan bumi, sehingga semut di dalam sarang dan ikan di lautan, semuanya mendoakan kebaikan bagi orang yang mengajarkan kebaikan kepada manusia. Sekarang, sila uji kefahaman anda dengan menjawab soalan pengukuhan bagi Modul Kedua.",
       },
     ],
   },
@@ -216,7 +220,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 3",
         transcript:
-          "Malaikat diciptakan daripada cahaya, tidak berjantina dan memiliki sayap. Manusia diciptakan daripada tanah dan air mani, berjantina serta tidak mempunyai sayap.",
+          "Selamat datang ke Modul Ketiga. Walaupun malaikat dan manusia kedua-duanya merupakan makhluk ciptaan Allah Subhanahu wa Taala, terdapat perbezaan yang sangat ketara antara kedua-duanya. Berdasarkan dalil Al-Quran, hadis sahih, serta huraian kitab akidah muktabar seperti Al-Aqidah At-Tahawiyyah dan Lumaat Al-Itiqad, kita dapat melihat perbezaan ini daripada aspek fizikal, sifat, tanggungjawab, dan kedudukan. Pertama, dari aspek fizikal dan tabiat kejadian. Malaikat diciptakan daripada cahaya sebagai makhluk ghaib yang halus, tidak berjantina iaitu bukan lelaki mahupun perempuan, memiliki sayap, serta tidak memerlukan makan, minum, atau tidur. Bukti bahawa malaikat tidak makan dan minum dapat dilihat dalam Surah Adz-Dzariyat ayat 26 hingga 28, apabila para malaikat yang mendatangi Nabi Ibrahim Alaihissalam dalam rupa manusia langsung tidak menyentuh hidangan daging anak lembu yang disediakan. Sebaliknya, manusia diciptakan daripada tanah bagi Nabi Adam Alaihissalam dan daripada air mani bagi keturunannya. Manusia memiliki jasad yang kasar, berjantina lelaki dan perempuan, tidak mempunyai sayap, serta memerlukan makanan, minuman, dan rehat untuk meneruskan kehidupan.",
       },
       {
         id: "m3-k2",
@@ -228,7 +232,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 3",
         transcript:
-          "Malaikat tidak bernafsu, tidak makan dan minum, tidak mati sehingga hari kiamat serta sentiasa taat kepada Allah. Manusia mempunyai nafsu, makan dan minum, akan merasai kematian, serta ada yang taat dan ada yang ingkar.",
+          "Kedua, dari aspek sifat, nafsu, dan ketaatan. Malaikat tidak dibekalkan dengan hawa nafsu dan tidak berkahwin. Mereka juga tidak akan mati sehinggalah tiba hari kiamat. Selain itu, malaikat bersifat taat secara mutlak tanpa pernah menderhaka walau sekelip mata, serta sentiasa bertasbih siang dan malam tanpa rasa letih sebagaimana disebut dalam Surah Al-Tahrim ayat 6, Surah An-Nahl ayat 49 hingga 50, dan Surah Al-Anbiya ayat 19 hingga 20. Berbeza dengan manusia, kita dibekalkan dengan akal dan hawa nafsu seperti keinginan untuk berkahwin, makan, dan minum. Manusia akan merasai kematian serta diberikan kebebasan memilih antara jalan ketakwaan atau jalan kefasikan. Oleh itu, dalam kalangan manusia ada yang taat dan ada yang ingkar kepada perintah Allah, namun manusia yang berdosa sentiasa diberi peluang untuk bertaubat dan memohon keampunan.",
       },
       {
         id: "m3-k3",
@@ -240,7 +244,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 3",
         transcript:
-          "Malaikat menjalankan tanggungjawab yang diperintahkan Allah tanpa mendapat balasan pahala. Manusia pula menerima balasan pahala bagi setiap kebaikan dan dosa bagi setiap kejahatan.",
+          "Ketiga, dari aspek tanggungjawab. Malaikat melaksanakan tugas-tugas ketuhanan di alam semesta secara patuh mutlak tanpa mendapat balasan pahala. Manusia pula diangkat sebagai khalifah di muka bumi berdasarkan Surah Al-Baqarah ayat 30, memikul amanah syariat berasaskan ujian, dan akan mendapat balasan pahala bagi setiap kebaikan serta dosa bagi setiap kejahatan yang dilakukan. Sebagai panduan tambahan mengenai perbandingan kedudukan antara malaikat dan manusia, majoriti ulama Ahli Sunnah Wal Jamaah seperti Imam At-Tahawi dan Ibnu Taymiyyah merumuskan tiga perkara penting. Pertama, para nabi, rasul, dan orang mukmin yang soleh adalah lebih mulia pada kesudahannya di syurga kelak berbanding para malaikat, kerana manusia beribadah dalam keadaan menentang hawa nafsu serta menghadapi pelbagai ujian kesabaran. Kedua, para malaikat lebih utama pada permulaannya kerana keadaan asal mereka yang sentiasa suci, dekat dengan Allah, dan bersih daripada dosa. Ketiga, manusia yang ingkar dan menuruti hawa nafsu pula boleh jatuh ke darjat yang lebih hina daripada haiwan ternakan, sebagaimana peringatan Allah dalam Surah Al-Araf ayat 179.",
       },
       {
         id: "m3-k4",
@@ -268,7 +272,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "SUMMARY",
         source: "Rumusan Modul 3",
         transcript:
-          "Ketaatan malaikat kepada Allah bersifat mutlak. Segala perintah dilaksanakan tanpa bantahan, berbeza dengan manusia yang diberi pilihan dan akan dihisab.",
+          "Begitulah perincian bagi Modul Ketiga. Sila jawab soalan pengukuhan yang disediakan sebelum beralih ke modul terakhir.",
       },
     ],
   },
@@ -292,7 +296,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Nota Modul 4",
         transcript:
-          "Lima hikmah beriman kepada malaikat ialah meningkatkan keimanan kepada Allah, menggalakkan amal soleh, menambahkan rasa gerun untuk melakukan keburukan, menjadikan seseorang sentiasa berwaspada, dan membentuk peribadi Muslim yang sejati.",
+          "Tahniah kerana telah tiba ke Modul Keempat, iaitu modul terakhir bagi kursus ini yang membincangkan hikmah beriman kepada malaikat. Keimanan yang teguh terhadap kewujudan dan tugas para malaikat memberikan kesan yang amat mendalam terhadap pembentukan akhlak dan kesedaran diri seorang Muslim. Kesedaran terhadap semua hakikat ini melahirkan lima hikmah utama dalam kehidupan kita. Pertama, ia meningkatkan keimanan kepada Allah Subhanahu wa Taala kerana kita menyedari betapa hebatnya kekuasaan Allah menciptakan para malaikat. Kedua, ia melahirkan sikap muraqabatullah, iaitu sentiasa berwaspada dan merasa diawasi oleh Allah meskipun berada di tempat yang tersembunyi daripada pandangan manusia. Hikmah ketiga hingga kelima pula menggalakkan amal soleh dan keikhlasan, menambahkan rasa gerun untuk melakukan keburukan serta memelihara lidah, dan mendorong segera bertaubat, beristighfar, serta memiliki rasa malu kepada para malaikat.",
       },
       {
         id: "m4-k2",
@@ -307,7 +311,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         translation:
           "Tidak ada sebarang perkataan yang dilafazkan melainkan ada di sisinya malaikat pengawas yang sentiasa sedia menerima dan menulisnya.",
         transcript:
-          "Surah Qaf ayat 18 menegaskan bahawa setiap perkataan yang dilafazkan dicatat oleh malaikat pengawas yang sentiasa sedia.",
+          "Dalam Al-Quran, Allah Subhanahu wa Taala menegaskan bahawa setiap gerak-geri, percakapan, dan perlakuan manusia sentiasa diawasi serta dicatat oleh para malaikat yang mulia dan akan dihisab di padang Mahsyar kelak. Firman Allah dalam Surah Qaf ayat 17 hingga 18 bermaksud, ketika dua malaikat mencatat perbuatannya, satu duduk di sebelah kanan dan yang lain di sebelah kiri, tidak ada sebarang perkataan yang dilafazkan melainkan ada di sisinya malaikat pengawas yang sentiasa hadir untuk menerima dan menulisnya. Imam Ibnu Kathir dalam tafsirnya menjelaskan bahawa Raqib bermaksud malaikat yang sentiasa mengawasi dan memerhati, manakala Atid bermaksud malaikat yang sentiasa hadir dan bersiap sedia mencatat tanpa terlepas walau satu patah perkataan sekalipun. Dalam Surah Al-Infitar ayat 10 hingga 12 pula, para malaikat pencatat ini digelar sebagai Kiramun Katibin, iaitu malaikat penjaga yang mulia dan mengetahui segala apa yang kita lakukan. Menariknya, tatacara catatan amalan oleh para malaikat ini penuh dengan keadilan dan rahmat Allah Subhanahu wa Taala. Berdasarkan hadis sahih riwayat Bukhari daripada Ibnu Abbas Radiallahuanhuma, sesiapa yang berniat melakukan satu kebaikan lalu tidak sempat melakukannya, Allah tetap mencatat baginya satu kebaikan yang sempurna. Jika dia berniat dan melaksanakannya, Allah mencatat baginya antara sepuluh hingga tujuh ratus kali ganda kebaikan, bahkan berlipat ganda lagi. Sebaliknya, sesiapa yang berniat melakukan satu kejahatan lalu membatalkannya kerana Allah, dicatat baginya satu kebaikan yang sempurna, dan jika dia melaksanakannya, Allah hanya mencatat satu kejahatan sahaja. Selain itu, hadis daripada Abu Hurairah Radiallahuanhu turut menyatakan bahawa malaikat malam dan malaikat siang saling berganti menjaga manusia dan mereka berkumpul pada waktu solat Subuh dan solat Asar.",
       },
       {
         id: "m4-k3",
@@ -319,7 +323,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Doa harian",
         transcript:
-          "Doa yang digalakkan: Ya Allah, berikanlah kitab amalanku di tangan kananku, dan jauhilah aku daripada menerima kitab amalanku dengan tangan kiriku. Ya Arhamar Rahimin.",
+          "Sebagai amalan harian untuk menghayati keimanan ini, marilah kita sama-sama mengamalkan doa berikut: Ya Allah, berikanlah kitab amalanku di tangan kananku, dan jauhilah aku daripada menerima kitab amalanku dengan tangan kiriku, Ya Arhamar Rahimin.",
       },
       {
         id: "m4-k4",
@@ -331,7 +335,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "TEXT",
         source: "Penghayatan",
         transcript:
-          "Penghayatan terhadap keimanan kepada malaikat boleh dilakukan dengan menjaga lisan, melakukan kebaikan, membantu rakan, jujur dalam ujian dan sentiasa berwaspada dalam setiap tindakan.",
+          "Ketiga, ia menggalakkan kita supaya sentiasa memperbanyakkan amal soleh serta memurnikan keikhlasan hati kerana yakin bahawa niat dan segala kebaikan kita dicatat serta digandakan pahalanya. Keempat, ia menambahkan rasa gerun untuk melakukan keburukan serta mendorong kita memelihara lidah agar hanya bercakap perkara yang baik atau memilih untuk diam, kerana setiap ucapan akan dihisab pada hari kiamat. Kelima, ia mendorong kita supaya segera bertaubat, beristighfar, dan memiliki rasa malu kepada para malaikat yang sentiasa mendampingi kita, seterusnya membentuk peribadi Muslim yang sejati dengan melakukan suruhan Allah dan meninggalkan segala larangan-Nya.",
       },
       {
         id: "m4-k5",
@@ -343,7 +347,7 @@ export const KETAATAN_MALAIKAT_MODULES: VisualModuleData[] = [
         kind: "SUMMARY",
         source: "Pentaksiran Akhir",
         transcript:
-          "Anda telah menamatkan empat modul Ketaatan Malaikat. Selesaikan pentaksiran akhir untuk melengkapkan kursus dan mendapatkan sijil.",
+          "Sila lengkapkan soalan pengukuhan bagi Modul Keempat, dan seterusnya jawab 20 soalan penilaian akhir untuk menamatkan kursus ini. Selamat maju jaya.",
       },
     ],
   },
