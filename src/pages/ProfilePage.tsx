@@ -21,6 +21,7 @@ export default function ProfilePage() {
   const { profile, signOut } = useAuth();
   const { data, loading, error } = useDashboard();
   const [attempts, setAttempts] = useState<QuizAttemptRow[]>([]);
+  const [hasAnyCertificate, setHasAnyCertificate] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -44,6 +45,13 @@ export default function ProfilePage() {
       .then(({ data: result }) => {
         if (!cancelled) setAttempts((result as QuizAttemptRow[]) ?? []);
       });
+    supabase
+      .rpc("get_my_certificates")
+      .then(({ data: result, error: rpcError }) => {
+        if (!cancelled && !rpcError) {
+          setHasAnyCertificate(Array.isArray(result) && result.length > 0);
+        }
+      });
     return () => {
       cancelled = true;
     };
@@ -53,7 +61,7 @@ export default function ProfilePage() {
   if (data?.lessons.some((l) => l.slides_viewed > 0)) earned.add("mula-belajar");
   if (data?.lessons.some((l) => l.completed)) earned.add("pembaca-aktif");
   if (attempts.some((a) => a.percentage >= 90)) earned.add("kuiz-master");
-  if (data?.certificate) earned.add("tamat-kursus");
+  if (data?.certificate || hasAnyCertificate) earned.add("tamat-kursus");
 
   const p = data?.profile ?? profile;
 
@@ -140,7 +148,7 @@ export default function ProfilePage() {
             <ProgressBar value={data.course_percentage} className="mt-3" />
             <p className="mt-2 text-xs font-medium text-slate-400">
               {data.completed_lessons}/{data.total_lessons} modul selesai
-              {data.certificate ? " • Sijil diperoleh ✓" : ""}
+              {data.certificate || hasAnyCertificate ? " • Sijil diperoleh ✓" : ""}
             </p>
           </div>
 
