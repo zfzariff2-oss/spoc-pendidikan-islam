@@ -73,6 +73,7 @@ Bagi pangkalan data sedia ada yang sudah mempunyai T1:
   sebagai kursus pertama T1 dan membuka pemilih kursus;
 - jalankan **`010_islam_agama_fitrah_seed.sql`** untuk memasukkan kandungan
   kursus Islam Agama Fitrah. **Jalankan 009 dahulu, kemudian 010.**
+- atau jalankan satu fail gabungan: **`supabase/apply_islam_agama_fitrah.sql`**.
 
 `003_seed.sql`, `007_t2_seed.sql` dan `010_islam_agama_fitrah_seed.sql` dijana daripada kandungan frontend. Jika kandungan berubah:
 
